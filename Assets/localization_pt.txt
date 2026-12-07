@@ -17,6 +17,12 @@
 @small|Pequeno
 @medium|Médio
 @large|Grande
+@hud_opacity|Opacidade do fundo
+@hud_opacity_description|Ajusta a transparência do painel. Modos transparentes adicionam sombra ao texto.
+@opacity_translucent|Semitransparente
+@opacity_light|Leve
+@opacity_transparent|Transparente
+@opacity_opaque|Opaco
 @navigation_arrow|Seta de navegação
 @navigation_description|Inteligente usa rotas mapeadas; Geral mostra uma direção aproximada.
 @smart|Inteligente
@@ -38,6 +44,8 @@
 @back|{0} voltar
 @hide|{0} ocultar
 @later|{0} ver depois
+@fold_checklist|{0} recolher checklist
+@expand_checklist|{0} expandir checklist
 @navigation|Navegação:
 @smart_unmapped|Navegação inteligente: trecho ainda não mapeado
 @arrow_approximate|Seta: direção geral (aproximada)
@@ -50,6 +58,8 @@
 @last_stag_to_dirtmouth|Use o Último Besouro para viajar até Dirtmouth
 @save_analyzed|Save analisado
 @prerequisites_missing|Pré-requisitos não detectados
+@toggle_checklist_key|Tecla: recolher/expandir checklist
+@toggle_checklist_key_description|Escolha a tecla para recolher ou expandir o checklist de 112%.
 @toggle_key|Tecla: mostrar/ocultar
 @toggle_key_description|Escolha a tecla que mostra ou oculta o HUD.
 @previous_key|Tecla: voltar etapa

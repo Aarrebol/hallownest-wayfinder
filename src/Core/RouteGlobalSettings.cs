@@ -6,6 +6,8 @@ namespace HallownestWayfinder
     {
         // 0 = small, 1 = medium, 2 = large.
         public int UiSize { get; set; } = 1;
+        // 0 = translucent (45%), 1 = light (20%), 2 = transparent (0%), 3 = opaque (92%).
+        public int BackgroundOpacity { get; set; }
         // 0 = smart, 1 = general, 2 = off.
         public int NavigationMode { get; set; }
         // 0 = detailed, 1 = compact, 2 = off.
@@ -17,6 +19,7 @@ namespace HallownestWayfinder
         public bool WaypointRecorderEnabled { get; set; }
         public bool FreeNavigationEnabled { get; set; }
         public int FreeNavigationDestination { get; set; }
+        public KeyCode ToggleChecklistKey { get; set; } = KeyCode.F5;
         public KeyCode ToggleHudKey { get; set; } = KeyCode.F6;
         public KeyCode PreviousStepKey { get; set; } = KeyCode.F7;
         public KeyCode NextStepKey { get; set; } = KeyCode.F8;

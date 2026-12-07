@@ -12,6 +12,7 @@ namespace HallownestWayfinder
     {
         private enum KeyBindingAction
         {
+            ToggleChecklist,
             ToggleHud,
             PreviousStep,
             NextStep,
@@ -38,6 +39,7 @@ namespace HallownestWayfinder
         private int _cachedSaveStep = -1;
         private int _cachedCompletedSteps;
         private bool _cachedStepAvailable;
+        private int _lastExpandedChecklistMode;
 
         public RouteProgress Progress { get; private set; } = new RouteProgress();
         public RouteGlobalSettings GlobalSettings { get; private set; } = new RouteGlobalSettings();
@@ -102,6 +104,7 @@ namespace HallownestWayfinder
             if (_instance != null) return;
             _instance = this;
             _automaticAdvanceErrors.Clear();
+            LocalizationService.SetLanguage(GlobalSettings.Language);
 
             foreach (string error in RouteDataValidator.Validate(RouteCatalog.Routes))
                 LogError("Invalid route data: " + error);
@@ -153,12 +156,17 @@ namespace HallownestWayfinder
         {
             GlobalSettings = s ?? new RouteGlobalSettings();
             GlobalSettings.UiSize = Math.Max(0, Math.Min(GlobalSettings.UiSize, 2));
+            GlobalSettings.BackgroundOpacity = Math.Max(0, Math.Min(GlobalSettings.BackgroundOpacity, 3));
             GlobalSettings.NavigationMode = Math.Max(0, Math.Min(GlobalSettings.NavigationMode, 2));
             GlobalSettings.ChecklistMode = Math.Max(0, Math.Min(GlobalSettings.ChecklistMode, 2));
+            if (GlobalSettings.ChecklistMode != 2)
+                _lastExpandedChecklistMode = GlobalSettings.ChecklistMode;
             GlobalSettings.ActiveRoute = Math.Max(0, Math.Min(GlobalSettings.ActiveRoute, RouteCatalog.Routes.Count - 1));
             GlobalSettings.Language = Math.Max(0, Math.Min(GlobalSettings.Language, 3));
             GlobalSettings.FreeNavigationDestination = FreeNavigationCatalog.ClampIndex(
                 GlobalSettings.FreeNavigationDestination);
+            GlobalSettings.ToggleChecklistKey = NormalizeKey(
+                GlobalSettings.ToggleChecklistKey, KeyCode.F5);
             GlobalSettings.ToggleHudKey = NormalizeKey(GlobalSettings.ToggleHudKey, KeyCode.F6);
             GlobalSettings.PreviousStepKey = NormalizeKey(GlobalSettings.PreviousStepKey, KeyCode.F7);
             GlobalSettings.NextStepKey = NormalizeKey(GlobalSettings.NextStepKey, KeyCode.F8);
@@ -174,6 +182,7 @@ namespace HallownestWayfinder
 
         public List<IMenuMod.MenuEntry> GetMenuData(IMenuMod.MenuEntry? toggleButtonEntry)
         {
+            LocalizationService.SetLanguage(GlobalSettings.Language);
             List<IMenuMod.MenuEntry> entries = new List<IMenuMod.MenuEntry>
             {
                 new IMenuMod.MenuEntry
@@ -222,6 +231,20 @@ namespace HallownestWayfinder
                 },
                 new IMenuMod.MenuEntry
                 {
+                    Name = LocalizationService.Text("hud_opacity"),
+                    Description = LocalizationService.Text("hud_opacity_description"),
+                    Values = new[]
+                    {
+                        LocalizationService.Text("opacity_translucent"),
+                        LocalizationService.Text("opacity_light"),
+                        LocalizationService.Text("opacity_transparent"),
+                        LocalizationService.Text("opacity_opaque")
+                    },
+                    Saver = value => GlobalSettings.BackgroundOpacity = value,
+                    Loader = () => GlobalSettings.BackgroundOpacity
+                },
+                new IMenuMod.MenuEntry
+                {
                     Name = LocalizationService.Text("navigation_arrow"),
                     Description = LocalizationService.Text("navigation_description"),
                     Values = new[]
@@ -243,7 +266,11 @@ namespace HallownestWayfinder
                         LocalizationService.Text("compact"),
                         LocalizationService.Text("off")
                     },
-                    Saver = value => GlobalSettings.ChecklistMode = value,
+                    Saver = value =>
+                    {
+                        GlobalSettings.ChecklistMode = value;
+                        if (value == 0 || value == 1) _lastExpandedChecklistMode = value;
+                    },
                     Loader = () => GlobalSettings.ChecklistMode
                 },
                 new IMenuMod.MenuEntry
@@ -280,6 +307,10 @@ namespace HallownestWayfinder
                 }
             };
 
+            entries.Add(CreateKeyEntry(
+                LocalizationService.Text("toggle_checklist_key"),
+                LocalizationService.Text("toggle_checklist_key_description"),
+                KeyBindingAction.ToggleChecklist));
             entries.Add(CreateKeyEntry(
                 LocalizationService.Text("toggle_key"),
                 LocalizationService.Text("toggle_key_description"),
@@ -321,6 +352,12 @@ namespace HallownestWayfinder
         }
 
         public void ToggleVisibility() => Progress.Visible = !Progress.Visible;
+
+        public void ToggleChecklist()
+        {
+            GlobalSettings.ChecklistMode = HudTextHelper.NextToggledChecklistMode(
+                GlobalSettings.ChecklistMode, ref _lastExpandedChecklistMode);
+        }
 
         public void ToggleFreeNavigation() =>
             GlobalSettings.FreeNavigationEnabled = !GlobalSettings.FreeNavigationEnabled;
@@ -496,19 +533,22 @@ namespace HallownestWayfinder
         }
 
         private KeyCode GetKeyBinding(KeyBindingAction action) =>
-            action == KeyBindingAction.ToggleHud
-                ? GlobalSettings.ToggleHudKey
-                : action == KeyBindingAction.PreviousStep
-                    ? GlobalSettings.PreviousStepKey
-                    : action == KeyBindingAction.NextStep
-                        ? GlobalSettings.NextStepKey
-                        : action == KeyBindingAction.RecordWaypoint
-                            ? GlobalSettings.RecordWaypointKey
-                            : GlobalSettings.ToggleFreeNavigationKey;
+            action == KeyBindingAction.ToggleChecklist
+                ? GlobalSettings.ToggleChecklistKey
+                : action == KeyBindingAction.ToggleHud
+                    ? GlobalSettings.ToggleHudKey
+                    : action == KeyBindingAction.PreviousStep
+                        ? GlobalSettings.PreviousStepKey
+                        : action == KeyBindingAction.NextStep
+                            ? GlobalSettings.NextStepKey
+                            : action == KeyBindingAction.RecordWaypoint
+                                ? GlobalSettings.RecordWaypointKey
+                                : GlobalSettings.ToggleFreeNavigationKey;
 
         private void AssignKeyBinding(KeyBindingAction action, KeyCode key)
         {
-            if (action == KeyBindingAction.ToggleHud) GlobalSettings.ToggleHudKey = key;
+            if (action == KeyBindingAction.ToggleChecklist) GlobalSettings.ToggleChecklistKey = key;
+            else if (action == KeyBindingAction.ToggleHud) GlobalSettings.ToggleHudKey = key;
             else if (action == KeyBindingAction.PreviousStep) GlobalSettings.PreviousStepKey = key;
             else if (action == KeyBindingAction.NextStep) GlobalSettings.NextStepKey = key;
             else if (action == KeyBindingAction.RecordWaypoint) GlobalSettings.RecordWaypointKey = key;

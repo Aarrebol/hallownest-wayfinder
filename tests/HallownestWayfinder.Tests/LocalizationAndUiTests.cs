@@ -92,6 +92,10 @@ namespace HallownestWayfinder.Tests
             Assert.Equal(ModLanguage.SimplifiedChinese,
                 LocalizationService.ResolveLanguageFromNames(0, null, "ChineseSimplified"));
             Assert.Equal(ModLanguage.SimplifiedChinese,
+                LocalizationService.ResolveLanguageFromNames(0, "N", "ChineseSimplified"));
+            Assert.Equal(ModLanguage.Portuguese,
+                LocalizationService.ResolveLanguageFromNames(0, "N", "Portuguese"));
+            Assert.Equal(ModLanguage.SimplifiedChinese,
                 LocalizationService.ResolveLanguageFromNames(0, null, "Chinese"));
             Assert.Equal(ModLanguage.Portuguese,
                 LocalizationService.ResolveLanguageFromNames(0, null, "Portuguese"));
@@ -192,6 +196,42 @@ namespace HallownestWayfinder.Tests
 
             state.Bools["hasDash"] = true;
             Assert.True(hornet.IsComplete(state));
+        }
+
+        [Fact]
+        public void BackgroundOpacityAndShadowAlphaMapAllModes()
+        {
+            Assert.Equal(0.45f, HudTextHelper.GetBackgroundAlpha(0), 3);
+            Assert.Equal(0.20f, HudTextHelper.GetBackgroundAlpha(1), 3);
+            Assert.Equal(0.00f, HudTextHelper.GetBackgroundAlpha(2), 3);
+            Assert.Equal(0.92f, HudTextHelper.GetBackgroundAlpha(3), 3);
+            Assert.Equal(0.45f, HudTextHelper.GetBackgroundAlpha(-1), 3);
+            Assert.Equal(0.45f, HudTextHelper.GetBackgroundAlpha(99), 3);
+
+            Assert.Equal(0.65f, HudTextHelper.GetTextShadowAlpha(0.45f), 3);
+            Assert.Equal(0.88f, HudTextHelper.GetTextShadowAlpha(0.20f), 3);
+            Assert.Equal(0.88f, HudTextHelper.GetTextShadowAlpha(0.00f), 3);
+            Assert.Equal(0.00f, HudTextHelper.GetTextShadowAlpha(0.92f), 3);
+        }
+
+        [Fact]
+        public void ChecklistToggleFoldsAndRestoresLastExpandedMode()
+        {
+            int lastExpanded = 0;
+
+            int foldedFromDetailed = HudTextHelper.NextToggledChecklistMode(0, ref lastExpanded);
+            Assert.Equal(2, foldedFromDetailed);
+            Assert.Equal(0, lastExpanded);
+
+            int restoredDetailed = HudTextHelper.NextToggledChecklistMode(foldedFromDetailed, ref lastExpanded);
+            Assert.Equal(0, restoredDetailed);
+
+            int foldedFromCompact = HudTextHelper.NextToggledChecklistMode(1, ref lastExpanded);
+            Assert.Equal(2, foldedFromCompact);
+            Assert.Equal(1, lastExpanded);
+
+            int restoredCompact = HudTextHelper.NextToggledChecklistMode(foldedFromCompact, ref lastExpanded);
+            Assert.Equal(1, restoredCompact);
         }
 
         private static Dictionary<string, string> ReadUiEntries(string fileName)

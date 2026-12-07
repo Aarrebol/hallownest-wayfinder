@@ -11,15 +11,15 @@
 ### 1.1 简体中文本地化（Phase 2）
 
 - 新增资源文件 `Assets/localization_zh.txt`（UTF-8 无替换字符）：
-  - 完整翻译全部 **88 项** 界面/菜单/HUD/快捷键/错误提示/自由导航目的地/112% 清单键（含新增 `@chinese_simplified`）。
+  - 完整翻译全部 **98 项** 界面/菜单/HUD/快捷键/透明度/错误提示/自由导航目的地/112% 清单键（含新增 `@chinese_simplified`、`@hud_opacity`、`@toggle_checklist_key` 等）。
   - 完整翻译全部 **248 个** 路线步骤标题与操作提示（覆盖 112% 路线 155 步、5 小时速通路 49 步、幼虫 46/46 诊断路线 44 步）。
   - 统一采用《空洞骑士》官方简体中文译名，并整理交付 `docs/TERMINOLOGY_ZH_CN.md`。
-- 更新 `Assets/localization_en.txt` 与 `Assets/localization_pt.txt`，补充 `@chinese_simplified` 键，保持三语键集合完全一致。
+- 更新 `Assets/localization_en.txt` 与 `Assets/localization_pt.txt`，补充全部新增界面键，保持三语键集合完全一致。
 - 更新 `HallownestWayfinder.csproj`，将 `Assets\localization_zh.txt` 设为嵌入式资源（`EmbeddedResource`）。
 - 重构 `src/Localization/LocalizationService.cs`：
   - 新增 `ModLanguage` 枚举（`Portuguese = 1`、`English = 2`、`SimplifiedChinese = 3`）。
-  - 保留设置值 `0` 为“自动跟随游戏”，支持识别 `LanguageCode.ZH / ZH_CN / ZH_SG`、`PT / PT_BR` 及操作系统回退 `SystemLanguage.Chinese / ChineseSimplified / ChineseTraditional`、`Portuguese`。
-  - 新增 `RefreshAutomaticLanguage()`，在游戏内切换语言时自动更新 HUD 语言。
+  - 保留设置值 `0` 为“自动跟随游戏”，支持识别 `LanguageCode.ZH / ZH_CN / ZH_SG`、`PT / PT_BR`、将未初始化枚举 `LanguageCode.N` 视为未就绪并回退操作系统语言（`SystemLanguage.Chinese / ChineseSimplified / ChineseTraditional`、`Portuguese`）。
+  - 新增 `RefreshAutomaticLanguage()`，并在 `HallownestWayfinderMod.Initialize()` 与 `GetMenuData()` 入口初始化语言，彻底修复首次安装未生成全局配置时 Mod 菜单显示英文的问题。
   - 明确 `UTF-8` 流式读取，并保留 `目标语言 → 英语 → 葡萄牙语 → 键名` 的安全回退链路。
   - 更新 `StepTransport()`，将路线乘车指令接入本地化查询。
 - 更新 `src/Core/RouteGlobalSettings.cs` 与 `src/Core/HallownestWayfinderMod.cs`：
@@ -38,6 +38,11 @@
   - **1920×1080 与多档缩放适配**：
     - 中文模式下适当放大面板宽度比例（32%，限制在 `320..700` px，适配 `小 0.78x / 中 1.0x / 大 1.22x`）与字号（标题 15 / 正文 16 / 页脚 13），并在绘制前调用 `HudTextHelper.WrapText` 预换行及增加 2px 行高安全缓冲，防止中文字形裁剪、重叠或溢出。
     - 增加面板纵向安全边界夹取（`Mathf.Clamp`），避免超高清单超出屏幕边缘。
+  - **背景透明度与文字阴影（防遮挡视线）**：
+    - 在 `RouteGlobalSettings.BackgroundOpacity` 与 Mod 菜单新增 4 档背景透明度：**半透明（默认 45%）/ 高透明（20%）/ 全透明（0%）/ 深色不透明（92%）**。
+    - 半透明与全透明模式下 `RouteHud` 自动绘制 `1px` 黑色文字投影（Drop-Shadow），并降低全透明模式下徽章底盘不透明度（72%），确保暗场与亮场均清晰可读。
+  - **112% 进度清单快捷折叠（`F5`）**：
+    - 在 `RouteGlobalSettings.ToggleChecklistKey`（默认 `F5`，可在 Mod 菜单改键）新增一键折叠/展开 112% 清单功能，记录折叠前的“详细”或“精简”模式以便一键恢复，并在 HUD 底部提示 `F5 折叠清单` / `F5 展开清单`。
 
 ---
 
@@ -62,7 +67,7 @@
   ```
 - **测试覆盖范围**：
   - 上游原有 25 项测试（图标资源存在性、4 条路线步骤总数、46 只幼虫场景校验、步骤 ID 唯一性、`PlayerData` 字段与类型反射校验、保存补全前置条件、路线图门控 BFS 连通性、112% 清单计算、路径点记录器、自由导航目的地、v4 存档迁移等）。
-  - 新增与扩展测试（覆盖多语言步骤与 UI 键三语一致性、UTF-8 编码无 `\uFFFD`、格式化占位符 `{0}`/`{1}` 一致性、语言自动检测与手动切换/回退、CJK 无空格自动换行与避头点规则、符号字体回退、多存档进度隔离、路线自动完成状态切换）。
+  - 新增与扩展测试（覆盖多语言步骤与 UI 键三语一致性、UTF-8 编码无 `\uFFFD`、格式化占位符 `{0}`/`{1}` 一致性、语言自动检测与 `LanguageCode.N` 回退、CJK 无空格自动换行与避头点规则、符号字体回退、多存档进度隔离、路线自动完成状态切换、背景透明度与阴影阈值、`F5` 清单折叠恢复逻辑）：共 **35 / 35** 项测试全部通过。
 
 > 具体通过用例总数以本轮最终构建执行输出为准，见对话最终报告。
 

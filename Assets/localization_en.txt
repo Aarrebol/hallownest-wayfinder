@@ -17,6 +17,12 @@
 @small|Small
 @medium|Medium
 @large|Large
+@hud_opacity|Panel background
+@hud_opacity_description|Adjust HUD panel opacity. Translucent and transparent modes add text shadows.
+@opacity_translucent|Translucent
+@opacity_light|Light
+@opacity_transparent|Transparent
+@opacity_opaque|Opaque
 @navigation_arrow|Navigation arrow
 @navigation_description|Smart uses mapped routes; General shows an approximate direction.
 @smart|Smart
@@ -38,6 +44,8 @@
 @back|{0} back
 @hide|{0} hide
 @later|{0} later
+@fold_checklist|{0} fold checklist
+@expand_checklist|{0} expand checklist
 @navigation|Navigation:
 @smart_unmapped|Smart navigation: section not mapped yet
 @arrow_approximate|Arrow: general direction (approximate)
@@ -50,6 +58,8 @@
 @last_stag_to_dirtmouth|Use the Last Stag to travel to Dirtmouth
 @save_analyzed|Save analyzed
 @prerequisites_missing|Prerequisites not detected
+@toggle_checklist_key|Key: fold/expand checklist
+@toggle_checklist_key_description|Choose the key that folds or expands the 112% completion checklist.
 @toggle_key|Key: show/hide
 @toggle_key_description|Choose the key that shows or hides the HUD.
 @previous_key|Key: previous step

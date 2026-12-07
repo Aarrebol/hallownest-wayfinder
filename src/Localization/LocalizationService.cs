@@ -67,10 +67,14 @@ namespace HallownestWayfinder
         public static ModLanguage ResolveLanguage(int setting, Language.LanguageCode? gameLanguage,
             SystemLanguage systemLanguage)
         {
+            Language.LanguageCode? normalizedGameLanguage =
+                gameLanguage.HasValue && gameLanguage.Value != Language.LanguageCode.N
+                    ? gameLanguage
+                    : null;
             return ResolveLanguageFromNames(
                 setting,
-                gameLanguage?.ToString(),
-                gameLanguage.HasValue ? null : systemLanguage.ToString());
+                normalizedGameLanguage?.ToString(),
+                normalizedGameLanguage.HasValue ? null : systemLanguage.ToString());
         }
 
         public static ModLanguage ResolveLanguageFromNames(int setting, string? gameLanguageCode,
@@ -80,7 +84,8 @@ namespace HallownestWayfinder
             if (setting == 2) return ModLanguage.English;
             if (setting == 3) return ModLanguage.SimplifiedChinese;
 
-            if (!string.IsNullOrEmpty(gameLanguageCode))
+            if (!string.IsNullOrEmpty(gameLanguageCode) &&
+                !string.Equals(gameLanguageCode, "N", StringComparison.OrdinalIgnoreCase))
             {
                 if (string.Equals(gameLanguageCode, "ZH", StringComparison.OrdinalIgnoreCase) ||
                     string.Equals(gameLanguageCode, "ZH_CN", StringComparison.OrdinalIgnoreCase) ||
@@ -115,7 +120,11 @@ namespace HallownestWayfinder
             Language.LanguageCode? gameLanguage = null;
             try
             {
-                gameLanguage = Language.Language.CurrentLanguage();
+                Language.LanguageCode detected = Language.Language.CurrentLanguage();
+                if (detected != Language.LanguageCode.N)
+                {
+                    gameLanguage = detected;
+                }
             }
             catch
             {

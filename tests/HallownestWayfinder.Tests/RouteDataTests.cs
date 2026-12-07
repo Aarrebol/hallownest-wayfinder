@@ -172,6 +172,7 @@ namespace HallownestWayfinder.Tests
             RouteGlobalSettings settings = new RouteGlobalSettings();
             object?[] bindings =
             {
+                typeof(RouteGlobalSettings).GetProperty("ToggleChecklistKey")?.GetValue(settings),
                 typeof(RouteGlobalSettings).GetProperty("ToggleHudKey")?.GetValue(settings),
                 typeof(RouteGlobalSettings).GetProperty("PreviousStepKey")?.GetValue(settings),
                 typeof(RouteGlobalSettings).GetProperty("NextStepKey")?.GetValue(settings),

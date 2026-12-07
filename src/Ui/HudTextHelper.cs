@@ -84,6 +84,33 @@ namespace HallownestWayfinder
             };
         }
 
+        public static float GetBackgroundAlpha(int opacityMode) =>
+            opacityMode == 1
+                ? 0.20f
+                : opacityMode == 2
+                    ? 0.00f
+                    : opacityMode == 3
+                        ? 0.92f
+                        : 0.45f;
+
+        public static float GetTextShadowAlpha(float backgroundAlpha) =>
+            backgroundAlpha <= 0.25f
+                ? 0.88f
+                : backgroundAlpha < 0.80f
+                    ? 0.65f
+                    : 0.00f;
+
+        public static int NextToggledChecklistMode(int currentMode, ref int lastExpandedMode)
+        {
+            if (currentMode == 0 || currentMode == 1)
+            {
+                lastExpandedMode = currentMode;
+                return 2;
+            }
+
+            return lastExpandedMode == 1 ? 1 : 0;
+        }
+
         public static string WrapText(string? text, float maxWidth, Func<string, float> measureWidth)
         {
             if (string.IsNullOrEmpty(text) || maxWidth <= 0f || measureWidth == null)

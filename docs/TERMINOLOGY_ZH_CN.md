@@ -14,6 +14,7 @@
 | Grubs 46/46 | 幼虫 46/46 诊断路线 | 路线名称 |
 | Save Completion | 存档补全向导 | 路线名称 |
 | Interface size | 界面大小 | Small 小 / Medium 中 / Large 大 |
+| Panel background | 背景透明度 | Translucent 半透明 / Light 高透明 / Transparent 全透明 / Opaque 深色不透明 |
 | Navigation arrow | 导航箭头 | Smart 智能 / General 通用 / Off 关闭 |
 | 112% checklist | 112% 进度清单 | Detailed 详细 / Compact 精简 / Off 关闭 |
 | Waypoint recorder | 路径点记录器 | 开发者辅助工具 |

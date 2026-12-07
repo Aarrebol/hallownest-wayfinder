@@ -39,6 +39,7 @@ namespace HallownestWayfinder
             public int ScreenWidth;
             public int ScreenHeight;
             public int UiSize;
+            public int BackgroundOpacity;
             public ModLanguage Language;
             public bool Available;
             public bool Completed;
@@ -46,6 +47,7 @@ namespace HallownestWayfinder
             public int ChecklistMode;
             public NavigationKind NavigationKind;
             public string NavigationLabel = string.Empty;
+            public KeyCode ToggleChecklistKey;
             public KeyCode ToggleKey;
             public KeyCode PreviousKey;
             public KeyCode NextKey;
@@ -87,6 +89,7 @@ namespace HallownestWayfinder
             HallownestWayfinderMod? mod = Mod;
             if (mod == null) return;
 
+            if (Input.GetKeyDown(mod.GlobalSettings.ToggleChecklistKey)) mod.ToggleChecklist();
             if (Input.GetKeyDown(mod.GlobalSettings.ToggleHudKey)) mod.ToggleVisibility();
             if (Input.GetKeyDown(mod.GlobalSettings.PreviousStepKey)) mod.PreviousStep();
             if (Input.GetKeyDown(mod.GlobalSettings.NextStepKey)) mod.NextStep();
@@ -160,11 +163,17 @@ namespace HallownestWayfinder
                 layout.Width, layout.PanelHeight);
 
             Color previousColor = GUI.color;
-            GUI.color = new Color(1f, 1f, 1f, reveal);
-            GUI.DrawTexture(panel, _background);
+            float bgAlpha = HudTextHelper.GetBackgroundAlpha(layout.BackgroundOpacity);
+            float shadowAlpha = HudTextHelper.GetTextShadowAlpha(bgAlpha);
+            if (bgAlpha > 0f)
+            {
+                GUI.color = new Color(1f, 1f, 1f, reveal * bgAlpha);
+                GUI.DrawTexture(panel, _background);
+            }
 
             if (layout.NavigationHeight > 0f && navigation.ShowArrow)
             {
+                GUI.color = new Color(1f, 1f, 1f, reveal);
                 float arrowSize = 48f * layout.Scale;
                 Rect arrowRect = new Rect(panel.x - arrowSize - 12f * layout.Scale,
                     panel.y + (panel.height - arrowSize) * 0.5f, arrowSize, arrowSize);
@@ -172,46 +181,48 @@ namespace HallownestWayfinder
             }
 
             float y = panel.y + 25f * layout.Scale;
-            GUI.Label(new Rect(panel.x + layout.Padding, y, layout.ContentWidth,
-                layout.HeadingHeight), layout.Heading, _titleStyle);
+            DrawLabel(new Rect(panel.x + layout.Padding, y, layout.ContentWidth,
+                layout.HeadingHeight), layout.Heading, _titleStyle, reveal, shadowAlpha);
             y += layout.HeadingHeight + 9f * layout.Scale;
             if (layout.Icon != null)
             {
+                GUI.color = new Color(1f, 1f, 1f, reveal * (bgAlpha <= 0f ? 0.72f : 1f));
                 GUI.DrawTexture(new Rect(panel.x + layout.Padding, y, layout.IconSize,
                     layout.IconSize), _medallion, ScaleMode.ScaleToFit, true);
+                GUI.color = new Color(1f, 1f, 1f, reveal);
                 float inset = 10f * layout.Scale;
                 GUI.DrawTexture(new Rect(panel.x + layout.Padding + inset, y + inset,
                     layout.IconSize - inset * 2f, layout.IconSize - inset * 2f),
                     layout.Icon, ScaleMode.ScaleToFit, true);
             }
             float textX = panel.x + layout.Padding + layout.IconSize + layout.IconGap;
-            GUI.Label(new Rect(textX, y, layout.BodyWidth, layout.ObjectiveHeight),
-                layout.Objective, _bodyStyle);
-            GUI.Label(new Rect(textX, y + layout.ObjectiveHeight + 8f * layout.Scale,
-                layout.BodyWidth, layout.HintHeight), layout.Hint, _bodyStyle);
+            DrawLabel(new Rect(textX, y, layout.BodyWidth, layout.ObjectiveHeight),
+                layout.Objective, _bodyStyle, reveal, shadowAlpha);
+            DrawLabel(new Rect(textX, y + layout.ObjectiveHeight + 8f * layout.Scale,
+                layout.BodyWidth, layout.HintHeight), layout.Hint, _bodyStyle, reveal, shadowAlpha);
             y += layout.BodyHeight + 11f * layout.Scale;
             if (layout.NavigationHeight > 0f)
             {
-                GUI.Label(new Rect(panel.x + layout.Padding, y, layout.ContentWidth,
-                    layout.NavigationHeight), layout.NavigationText, _footerStyle);
+                DrawLabel(new Rect(panel.x + layout.Padding, y, layout.ContentWidth,
+                    layout.NavigationHeight), layout.NavigationText, _footerStyle, reveal, shadowAlpha);
                 y += layout.NavigationHeight + 5f * layout.Scale;
             }
             if (layout.Checklist != null)
             {
-                GUI.Label(new Rect(panel.x + layout.Padding, y, layout.ContentWidth,
-                    layout.ChecklistHeight), layout.Checklist, _footerStyle);
+                DrawLabel(new Rect(panel.x + layout.Padding, y, layout.ContentWidth,
+                    layout.ChecklistHeight), layout.Checklist, _footerStyle, reveal, shadowAlpha);
                 y += layout.ChecklistHeight + 7f * layout.Scale;
             }
-            GUI.Label(new Rect(panel.x + layout.Padding, y, layout.ContentWidth,
-                layout.FooterHeight), layout.Footer, _footerStyle);
+            DrawLabel(new Rect(panel.x + layout.Padding, y, layout.ContentWidth,
+                layout.FooterHeight), layout.Footer, _footerStyle, reveal, shadowAlpha);
 
-            if (_transitionStarted > 0f && elapsed < 0.65f)
+            if (bgAlpha > 0f && _transitionStarted > 0f && elapsed < 0.65f)
             {
                 float glow = Mathf.Sin(elapsed / 0.65f * Mathf.PI) * 0.18f;
                 GUI.color = new Color(0.65f, 0.88f, 1f, glow);
                 GUI.DrawTexture(new Rect(panel.x + 10f, panel.y + 9f, panel.width - 20f, panel.height - 18f), Texture2D.whiteTexture);
             }
-            DrawWaypointMessage(panel, layout);
+            DrawWaypointMessage(panel, layout, reveal, shadowAlpha);
             GUI.color = previousColor;
         }
 
@@ -222,36 +233,45 @@ namespace HallownestWayfinder
             Rect panel = new Rect(Screen.width - layout.Width - 16f, panelY,
                 layout.Width, layout.PanelHeight);
 
-            GUI.DrawTexture(panel, _background);
+            Color previousColor = GUI.color;
+            float bgAlpha = HudTextHelper.GetBackgroundAlpha(layout.BackgroundOpacity);
+            float shadowAlpha = HudTextHelper.GetTextShadowAlpha(bgAlpha);
+            if (bgAlpha > 0f)
+            {
+                GUI.color = new Color(1f, 1f, 1f, bgAlpha);
+                GUI.DrawTexture(panel, _background);
+            }
             if (layout.NavigationHeight > 0f && navigation.ShowArrow)
             {
+                GUI.color = Color.white;
                 float arrowSize = 48f * layout.Scale;
                 Rect arrowRect = new Rect(panel.x - arrowSize - 12f * layout.Scale,
                     panel.y + (panel.height - arrowSize) * 0.5f, arrowSize, arrowSize);
                 DrawRotatedTexture(arrowRect, _arrow, navigation.Degrees);
             }
             float y = panel.y + 25f * layout.Scale;
-            GUI.Label(new Rect(panel.x + layout.Padding, y, layout.ContentWidth,
-                layout.HeadingHeight), layout.Heading, _titleStyle);
+            DrawLabel(new Rect(panel.x + layout.Padding, y, layout.ContentWidth,
+                layout.HeadingHeight), layout.Heading, _titleStyle, 1f, shadowAlpha);
             y += layout.HeadingHeight + 14f * layout.Scale;
-            GUI.Label(new Rect(panel.x + layout.Padding, y, layout.ContentWidth,
-                layout.ObjectiveHeight), layout.Objective, _bodyStyle);
+            DrawLabel(new Rect(panel.x + layout.Padding, y, layout.ContentWidth,
+                layout.ObjectiveHeight), layout.Objective, _bodyStyle, 1f, shadowAlpha);
             y += layout.ObjectiveHeight + 12f * layout.Scale;
             if (layout.NavigationHeight > 0f)
             {
-                GUI.Label(new Rect(panel.x + layout.Padding, y, layout.ContentWidth,
-                    layout.NavigationHeight), layout.NavigationText, _footerStyle);
+                DrawLabel(new Rect(panel.x + layout.Padding, y, layout.ContentWidth,
+                    layout.NavigationHeight), layout.NavigationText, _footerStyle, 1f, shadowAlpha);
                 y += layout.NavigationHeight + 12f * layout.Scale;
             }
             if (layout.Checklist != null)
             {
-                GUI.Label(new Rect(panel.x + layout.Padding, y, layout.ContentWidth,
-                    layout.ChecklistHeight), layout.Checklist, _footerStyle);
+                DrawLabel(new Rect(panel.x + layout.Padding, y, layout.ContentWidth,
+                    layout.ChecklistHeight), layout.Checklist, _footerStyle, 1f, shadowAlpha);
                 y += layout.ChecklistHeight + 12f * layout.Scale;
             }
-            GUI.Label(new Rect(panel.x + layout.Padding, y, layout.ContentWidth,
-                layout.FooterHeight), layout.Footer, _footerStyle);
-            DrawWaypointMessage(panel, layout);
+            DrawLabel(new Rect(panel.x + layout.Padding, y, layout.ContentWidth,
+                layout.FooterHeight), layout.Footer, _footerStyle, 1f, shadowAlpha);
+            DrawWaypointMessage(panel, layout, 1f, shadowAlpha);
+            GUI.color = previousColor;
         }
 
         private HudLayout GetLayout(HallownestWayfinderMod mod, RouteStep? step)
@@ -272,11 +292,14 @@ namespace HallownestWayfinder
                 cached.StepId == (step?.Id ?? string.Empty) && cached.StepIndex == currentStep &&
                 cached.CompletedSteps == completedSteps && cached.ScreenWidth == Screen.width &&
                 cached.ScreenHeight == Screen.height &&
-                cached.UiSize == mod.GlobalSettings.UiSize && cached.Language == language &&
+                cached.UiSize == mod.GlobalSettings.UiSize &&
+                cached.BackgroundOpacity == mod.GlobalSettings.BackgroundOpacity &&
+                cached.Language == language &&
                 cached.Available == available && cached.Completed == completed &&
                 cached.NavigationMode == mod.GlobalSettings.NavigationMode &&
                 cached.ChecklistMode == mod.GlobalSettings.ChecklistMode &&
                 cached.NavigationKind == navigation.Kind && cached.NavigationLabel == navigation.Label &&
+                cached.ToggleChecklistKey == mod.GlobalSettings.ToggleChecklistKey &&
                 cached.ToggleKey == mod.GlobalSettings.ToggleHudKey &&
                 cached.PreviousKey == mod.GlobalSettings.PreviousStepKey &&
                 cached.NextKey == mod.GlobalSettings.NextStepKey &&
@@ -298,6 +321,7 @@ namespace HallownestWayfinder
                 ScreenWidth = Screen.width,
                 ScreenHeight = Screen.height,
                 UiSize = mod.GlobalSettings.UiSize,
+                BackgroundOpacity = mod.GlobalSettings.BackgroundOpacity,
                 Language = language,
                 Available = available,
                 Completed = completed,
@@ -305,6 +329,7 @@ namespace HallownestWayfinder
                 ChecklistMode = mod.GlobalSettings.ChecklistMode,
                 NavigationKind = navigation.Kind,
                 NavigationLabel = navigation.Label,
+                ToggleChecklistKey = mod.GlobalSettings.ToggleChecklistKey,
                 ToggleKey = mod.GlobalSettings.ToggleHudKey,
                 PreviousKey = mod.GlobalSettings.PreviousStepKey,
                 NextKey = mod.GlobalSettings.NextStepKey,
@@ -348,7 +373,13 @@ namespace HallownestWayfinder
                 layout.Checklist = WrapIfNeeded(rawChecklist, _footerStyle, layout.ContentWidth, isChinese);
             }
 
-            string rawFooter = Action("hide", layout.ToggleKey);
+            string rawFooter = string.Empty;
+            if (RouteSupportsChecklist(mod))
+            {
+                rawFooter = Action(layout.ChecklistMode == 2 ? "expand_checklist" : "fold_checklist",
+                    layout.ToggleChecklistKey) + separator;
+            }
+            rawFooter += Action("hide", layout.ToggleKey);
             if (layout.WaypointRecorderEnabled)
                 rawFooter += separator + Action("record_waypoint", layout.RecordWaypointKey);
             if (layout.FreeNavigationEnabled)
@@ -462,24 +493,37 @@ namespace HallownestWayfinder
         private static float MeasureHeight(GUIStyle style, string text, float width, float safety) =>
             style.CalcHeight(new GUIContent(text), width) + safety;
 
+        private static bool RouteSupportsChecklist(HallownestWayfinderMod mod) =>
+            mod.CurrentRoute.Id == "completion_112" || mod.CurrentRoute.Id == "save_completion";
+
         private static bool ShouldShowChecklist(HallownestWayfinderMod mod) =>
-            mod.GlobalSettings.ChecklistMode != 2 &&
-            (mod.CurrentRoute.Id == "completion_112" || mod.CurrentRoute.Id == "save_completion");
+            mod.GlobalSettings.ChecklistMode != 2 && RouteSupportsChecklist(mod);
 
         private static string Action(string key, KeyCode binding) =>
             string.Format(CultureInfo.InvariantCulture, LocalizationService.Text(key),
                 HallownestWayfinderMod.KeyName(binding));
 
-        private void DrawWaypointMessage(Rect panel, HudLayout layout)
+        private static void DrawLabel(Rect rect, string text, GUIStyle style, float reveal, float shadowAlpha)
+        {
+            if (shadowAlpha > 0f)
+            {
+                GUI.color = new Color(0f, 0f, 0f, reveal * shadowAlpha);
+                GUI.Label(new Rect(rect.x + 1f, rect.y + 1f, rect.width, rect.height), text, style);
+            }
+            GUI.color = new Color(1f, 1f, 1f, reveal);
+            GUI.Label(rect, text, style);
+        }
+
+        private void DrawWaypointMessage(Rect panel, HudLayout layout, float reveal, float shadowAlpha)
         {
             if (string.IsNullOrEmpty(_waypointMessage) ||
                 Time.unscaledTime > _waypointMessageUntil) return;
 
             string message = _symbols.Diamond + " " + _waypointMessage;
             if (_symbols.Bullet != "•") message = message.Replace("•", _symbols.Bullet);
-            GUI.Label(new Rect(panel.x + layout.Padding,
+            DrawLabel(new Rect(panel.x + layout.Padding,
                 panel.yMax + 4f * layout.Scale, layout.ContentWidth, 28f * layout.Scale),
-                message, _footerStyle);
+                message, _footerStyle, reveal, shadowAlpha);
         }
 
         private static void DrawRotatedTexture(Rect destination, Texture2D texture, float degrees)
@@ -504,10 +548,10 @@ namespace HallownestWayfinder
             if (_background != null) return;
 
             _background = new Texture2D(2, 2);
-            _background.SetPixel(0, 0, new Color(0.015f, 0.025f, 0.05f, 0.94f));
-            _background.SetPixel(1, 0, new Color(0.015f, 0.025f, 0.05f, 0.94f));
-            _background.SetPixel(0, 1, new Color(0.055f, 0.09f, 0.14f, 0.91f));
-            _background.SetPixel(1, 1, new Color(0.055f, 0.09f, 0.14f, 0.91f));
+            _background.SetPixel(0, 0, new Color(0.015f, 0.025f, 0.05f, 1f));
+            _background.SetPixel(1, 0, new Color(0.015f, 0.025f, 0.05f, 1f));
+            _background.SetPixel(0, 1, new Color(0.055f, 0.09f, 0.14f, 1f));
+            _background.SetPixel(1, 1, new Color(0.055f, 0.09f, 0.14f, 1f));
             _background.Apply();
             _medallion = CreateMedallion(96);
             _arrow = CreateArrow(96);
