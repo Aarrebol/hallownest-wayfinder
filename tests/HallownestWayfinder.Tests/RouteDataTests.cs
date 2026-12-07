@@ -33,7 +33,8 @@ namespace HallownestWayfinder.Tests
                 ["completion_112"] = 155,
                 ["speedrun_5h"] = 49,
                 ["grubs_46"] = 44,
-                ["save_completion"] = 154
+                ["save_completion"] = 154,
+                ["main_story_casual"] = 27
             };
 
             Assert.Equal(expected.Count, RouteCatalog.Routes.Count);
@@ -172,6 +173,7 @@ namespace HallownestWayfinder.Tests
             RouteGlobalSettings settings = new RouteGlobalSettings();
             object?[] bindings =
             {
+                typeof(RouteGlobalSettings).GetProperty("ToggleRouteModeKey")?.GetValue(settings),
                 typeof(RouteGlobalSettings).GetProperty("ToggleChecklistKey")?.GetValue(settings),
                 typeof(RouteGlobalSettings).GetProperty("ToggleHudKey")?.GetValue(settings),
                 typeof(RouteGlobalSettings).GetProperty("PreviousStepKey")?.GetValue(settings),

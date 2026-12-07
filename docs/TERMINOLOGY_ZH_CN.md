@@ -13,6 +13,7 @@
 | 5h NMG Route | 5小时无漏洞速通路线 | 路线名称 |
 | Grubs 46/46 | 幼虫 46/46 诊断路线 | 路线名称 |
 | Save Completion | 存档补全向导 | 路线名称 |
+| Main Story Guide | 普通主线引导 | 新增首次通关休闲主线引导 |
 | Interface size | 界面大小 | Small 小 / Medium 中 / Large 大 |
 | Panel background | 背景透明度 | Translucent 半透明 / Light 高透明 / Transparent 全透明 / Opaque 深色不透明 |
 | Navigation arrow | 导航箭头 | Smart 智能 / General 通用 / Off 关闭 |

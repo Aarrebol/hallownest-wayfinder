@@ -111,6 +111,25 @@ namespace HallownestWayfinder
             return lastExpandedMode == 1 ? 1 : 0;
         }
 
+        public static int NextToggledRouteIndex(IReadOnlyList<string> routeIds, int currentIndex)
+        {
+            if (routeIds == null || routeIds.Count == 0) return currentIndex;
+
+            int completionIndex = -1;
+            int casualIndex = -1;
+            for (int index = 0; index < routeIds.Count; index++)
+            {
+                if (string.Equals(routeIds[index], "completion_112", StringComparison.Ordinal))
+                    completionIndex = index;
+                else if (string.Equals(routeIds[index], "main_story_casual", StringComparison.Ordinal))
+                    casualIndex = index;
+            }
+
+            if (currentIndex == completionIndex && casualIndex >= 0) return casualIndex;
+            if (completionIndex >= 0) return completionIndex;
+            return currentIndex;
+        }
+
         public static string WrapText(string? text, float maxWidth, Func<string, float> measureWidth)
         {
             if (string.IsNullOrEmpty(text) || maxWidth <= 0f || measureWidth == null)

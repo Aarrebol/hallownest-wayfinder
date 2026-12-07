@@ -6,6 +6,7 @@
 @route.speedrun_5h|5h NMG Route
 @route.grubs_46|Grubs 46/46
 @route.save_completion|Save Completion
+@route.main_story_casual|Main Story Guide
 @language|Language
 @language_description|Choose the language used by the mod.
 @automatic|Automatic
@@ -46,6 +47,9 @@
 @later|{0} later
 @fold_checklist|{0} fold checklist
 @expand_checklist|{0} expand checklist
+@switch_to_112|{0} 112% mode
+@switch_to_main_story|{0} main story
+@route_switched|Switched route: {0}
 @navigation|Navigation:
 @smart_unmapped|Smart navigation: section not mapped yet
 @arrow_approximate|Arrow: general direction (approximate)
@@ -58,6 +62,8 @@
 @last_stag_to_dirtmouth|Use the Last Stag to travel to Dirtmouth
 @save_analyzed|Save analyzed
 @prerequisites_missing|Prerequisites not detected
+@toggle_route_mode_key|Key: switch story/112%
+@toggle_route_mode_key_description|Choose the key that toggles between Main Story Guide and 112% Route.
 @toggle_checklist_key|Key: fold/expand checklist
 @toggle_checklist_key_description|Choose the key that folds or expands the 112% completion checklist.
 @toggle_key|Key: show/hide
@@ -356,4 +362,32 @@ grub_hive_external|The Hive • Entrance|Break the Tram tunnel wall and explore 
 grub_hive_internal|The Hive • Interior|Cross the large inner chambers using the bees as platforms.
 grub_collector|Tower of Love • Three grubs|Defeat the Collector and break all three jars in the upper room.
 grub_watcher|Watcher's Spire|Open the levers and search above the tower's right exit.
+
+ms01_dirtmouth|Story 01 • Reach Dirtmouth|Pass through King's Pass to the right to enter Dirtmouth, your main surface hub with shops and a bench.
+ms02_crossroads_station|Story 02 • Unlock Crossroads Stag Station|Drop down the Dirtmouth well into Forgotten Crossroads and pay 50 Geo in the lower-left station to unlock fast travel.
+ms03_gruz_mother|Story 03 • Defeat Gruz Mother|Defeat Gruz Mother in the large southeastern Crossroads arena to open the village path behind her.
+ms04_sly|Story 04 • Rescue Sly|Enter the small house right of Gruz Mother's arena and speak with Sly so he returns to Dirtmouth and opens his shop.
+ms05_false_knight|Story 05 • Defeat False Knight|Climb to the central Forgotten Crossroads arena and defeat False Knight to earn the City Crest and open the path left.
+ms06_vengeful_spirit|Story 06 • Learn Vengeful Spirit|Follow the Snail Shaman into Ancestral Mound and complete the trial to gain a ranged spell that clears Elder Baldurs.
+ms07_hornet|Story 07 • Defeat Hornet for Mothwing Cloak|Use Vengeful Spirit to enter Greenpath on the west side of Crossroads and defeat Hornet to unlock Dash.
+ms08_compass|Story 08 • [Recommended] Buy Quill and Compass|Visit Iselda in Dirtmouth to buy the Quill and Wayward Compass so your position updates on the map.
+ms09_mantis_claw|Story 09 • Obtain Mantis Claw in Fungal Wastes|Dash into Fungal Wastes below Crossroads, reach Mantis Village in the south and grab Mantis Claw to unlock wall-jumping.
+ms10_city_entry|Story 10 • Enter the City of Tears|Use Mantis Claw to cross the eastern Fungal Wastes bridge and insert the City Crest at the gate into the City of Tears.
+ms11_nail1|Story 11 • Upgrade to Sharpened Nail|Visit the Nailsmith in the bottom-left corner of the City of Tears and spend 250 Geo to boost your Nail damage.
+ms12_soul_master|Story 12 • Defeat Soul Master for Desolate Dive|Ascend Soul Sanctum in central City of Tears and defeat Soul Master to learn Desolate Dive for breaking fragile floors.
+ms13_lantern|Story 13 • Buy Lumafly Lantern from Sly|Spend 1800 Geo at Sly's Dirtmouth shop for the Lumafly Lantern, making dark regions like Crystal Peak and Deepnest safe to explore.
+ms14_crystal_heart|Story 14 • Obtain Crystal Heart in Crystal Peak|Enter Crystal Peak via the Lantern or Desolate Dive from Crossroads and traverse the mines to obtain Super Dash.
+ms15_dream_nail|Story 15 • Obtain Dream Nail in Resting Grounds|Reach the Resting Grounds memorial from Crystal Peak or Crossroads to receive the Dream Nail, revealing the three Temple seals.
+ms16_waterways|Story 16 • Open the Royal Waterways|Use a Simple Key on the hatch in the lower City of Tears avenue to enter the Royal Waterways.
+ms17_dung_defender|Story 17 • Defeat Dung Defender|Follow the brown tunnels past the Waterways bench and defeat Dung Defender to open the valve leading to acid protection.
+ms18_ismas_tear|Story 18 • Obtain Isma's Tear|Use Crystal Heart through the spiked Waterways tunnel after Dung Defender to reach Isma's Grove and swim safely in acid.
+ms19_broken_vessel|Story 19 • Defeat Broken Vessel in Ancient Basin|Descend into Ancient Basin, Crystal Dash west across the spikes and defeat Broken Vessel to guard the next movement relic.
+ms20_monarch_wings|Story 20 • Obtain Monarch Wings|Continue left past Broken Vessel's arena to claim the Monarch Wings, unlocking double jump for high platforms.
+ms21_nail2|Story 21 • [Recommended] Forge Channelled Nail|Bring Pale Ore and Geo back to the Nailsmith in the City of Tears for a second Nail upgrade before tackling late-game bosses.
+ms22_uumuu|Story 22 • Defeat Uumuu in Teacher's Archives|Use Isma's Tear to cross Fog Canyon into Teacher's Archives and defeat Uumuu with Quirrel's help.
+ms23_monomon|Story 23 • Break Seal 1: Monomon the Teacher|After Uumuu falls, approach the central tank and use the Dream Nail to break Monomon's seal.
+ms24_watcher_knights|Story 24 • Defeat Watcher Knights in Watcher's Spire|Double-jump up Watcher's Spire in eastern City of Tears (check above the arena for a chandelier shortcut) and defeat the Watcher Knights.
+ms25_lurien|Story 25 • Break Seal 2: Lurien the Watcher|Ride the lift to the top of Watcher's Spire and use the Dream Nail to break Lurien's seal.
+ms26_herrah|Story 26 • Break Seal 3: Herrah the Beast|Bring Lumafly Lantern into Deepnest, reach Beast's Den in Distant Village and use the Dream Nail to break Herrah's seal.
+ms27_hollow_knight|Story 27 • Defeat the Hollow Knight|With all three seals broken, enter the Temple of the Black Egg in Forgotten Crossroads and defeat the Hollow Knight to complete the story.
 

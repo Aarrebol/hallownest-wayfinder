@@ -5118,5 +5118,442 @@
       }
     ],
     "IsSaveCompletion": true
+  },
+  {
+    "Id": "main_story_casual",
+    "Name": "História Principal (Iniciantes)",
+    "EnglishName": "Main Story Guide",
+    "IsSaveCompletion": true,
+    "Steps": [
+      {
+        "Id": "ms01_dirtmouth",
+        "Icon": "Elderbug.png",
+        "TargetScene": "Town",
+        "Completion": {
+          "Scene": "Town"
+        }
+      },
+      {
+        "Id": "ms02_crossroads_station",
+        "Icon": "LastStag.png",
+        "TargetScene": "Crossroads_47",
+        "Completion": {
+          "PlayerBool": "openedCrossroads"
+        }
+      },
+      {
+        "Id": "ms03_gruz_mother",
+        "Icon": "gruz_mother.png",
+        "TargetScene": "Crossroads_04",
+        "Completion": {
+          "PlayerBool": "killedBigFly"
+        }
+      },
+      {
+        "Id": "ms04_sly",
+        "Icon": "Sly_Basement.png",
+        "TargetScene": "Room_ruinhouse",
+        "Completion": {
+          "PlayerBool": "slyRescued"
+        },
+        "Prerequisites": [
+          [
+            {
+              "PlayerBool": "killedBigFly"
+            }
+          ]
+        ]
+      },
+      {
+        "Id": "ms05_false_knight",
+        "Icon": "False_Knight.png",
+        "TargetScene": "Crossroads_10",
+        "Completion": {
+          "PlayerBool": "killedFalseKnight"
+        }
+      },
+      {
+        "Id": "ms06_vengeful_spirit",
+        "Icon": "Vengeful_Spirit_Icon.png",
+        "TargetScene": "Crossroads_ShamanTemple",
+        "Completion": {
+          "PlayerBool": "hasSpell"
+        },
+        "Prerequisites": [
+          [
+            {
+              "PlayerBool": "killedFalseKnight"
+            }
+          ]
+        ]
+      },
+      {
+        "Id": "ms07_hornet",
+        "Icon": "Hornet.png",
+        "TargetScene": "Fungus1_04",
+        "Completion": {
+          "PlayerBool": "hasDash"
+        },
+        "Prerequisites": [
+          [
+            {
+              "PlayerBool": "hasSpell"
+            }
+          ]
+        ]
+      },
+      {
+        "Id": "ms08_compass",
+        "Icon": "Cornifer.png",
+        "TargetScene": "Room_mapper",
+        "Completion": {
+          "PlayerBool": "gotCharm_2"
+        },
+        "Prerequisites": [
+          [
+            {
+              "PlayerBool": "hasDash"
+            }
+          ]
+        ],
+        "SkippableInRoute": true
+      },
+      {
+        "Id": "ms09_mantis_claw",
+        "Icon": "Mantis_Claw.png",
+        "TargetScene": "Fungus2_14",
+        "Completion": {
+          "PlayerBool": "hasWalljump"
+        },
+        "Prerequisites": [
+          [
+            {
+              "PlayerBool": "hasDash"
+            }
+          ]
+        ]
+      },
+      {
+        "Id": "ms10_city_entry",
+        "Icon": "crawlid.png",
+        "TargetScene": "Ruins1_01",
+        "Completion": {
+          "PlayerBool": "visitedRuins"
+        },
+        "Prerequisites": [
+          [
+            {
+              "PlayerBool": "hasWalljump"
+            }
+          ]
+        ]
+      },
+      {
+        "Id": "ms11_nail1",
+        "Icon": "Sharpened_Nail.png",
+        "TargetScene": "Room_nailsmith",
+        "Completion": {
+          "PlayerInt": "nailSmithUpgrades",
+          "Minimum": 1
+        },
+        "Prerequisites": [
+          [
+            {
+              "PlayerBool": "visitedRuins"
+            }
+          ]
+        ]
+      },
+      {
+        "Id": "ms12_soul_master",
+        "Icon": "Soul_Master.png",
+        "TargetScene": "Ruins1_24",
+        "Completion": {
+          "PlayerInt": "quakeLevel",
+          "Minimum": 1
+        },
+        "Prerequisites": [
+          [
+            {
+              "PlayerBool": "visitedRuins"
+            }
+          ]
+        ]
+      },
+      {
+        "Id": "ms13_lantern",
+        "Icon": "Lumafly_Lantern.png",
+        "TargetScene": "Room_shop",
+        "Completion": {
+          "PlayerBool": "hasLantern"
+        },
+        "Prerequisites": [
+          [
+            {
+              "PlayerBool": "slyRescued"
+            }
+          ]
+        ]
+      },
+      {
+        "Id": "ms14_crystal_heart",
+        "Icon": "Crystal_Heart.png",
+        "TargetScene": "Mines_31",
+        "Completion": {
+          "PlayerBool": "hasSuperDash"
+        },
+        "Prerequisites": [
+          [
+            {
+              "PlayerBool": "hasWalljump"
+            },
+            {
+              "PlayerBool": "hasLantern"
+            }
+          ],
+          [
+            {
+              "PlayerBool": "hasWalljump"
+            },
+            {
+              "PlayerInt": "quakeLevel",
+              "Minimum": 1
+            }
+          ]
+        ]
+      },
+      {
+        "Id": "ms15_dream_nail",
+        "Icon": "Dream_Nail.png",
+        "TargetScene": "RestingGrounds_04",
+        "Completion": {
+          "PlayerBool": "hasDreamNail"
+        },
+        "Prerequisites": [
+          [
+            {
+              "PlayerBool": "hasSuperDash"
+            }
+          ],
+          [
+            {
+              "PlayerBool": "hasLantern"
+            }
+          ]
+        ]
+      },
+      {
+        "Id": "ms16_waterways",
+        "Icon": "crawlid.png",
+        "TargetScene": "Ruins1_05b",
+        "Completion": {
+          "PlayerBool": "openedWaterwaysManhole"
+        },
+        "Prerequisites": [
+          [
+            {
+              "PlayerBool": "visitedRuins"
+            }
+          ]
+        ]
+      },
+      {
+        "Id": "ms17_dung_defender",
+        "Icon": "Dung_Defender.png",
+        "TargetScene": "Waterways_05",
+        "Completion": {
+          "PlayerBool": "killedDungDefender"
+        },
+        "Prerequisites": [
+          [
+            {
+              "PlayerBool": "openedWaterwaysManhole"
+            }
+          ]
+        ]
+      },
+      {
+        "Id": "ms18_ismas_tear",
+        "Icon": "Ismas_Tear.png",
+        "TargetScene": "Waterways_13",
+        "Completion": {
+          "PlayerBool": "hasAcidArmour"
+        },
+        "Prerequisites": [
+          [
+            {
+              "PlayerBool": "killedDungDefender"
+            },
+            {
+              "PlayerBool": "hasSuperDash"
+            }
+          ]
+        ]
+      },
+      {
+        "Id": "ms19_broken_vessel",
+        "Icon": "Broken_Vessel.png",
+        "TargetScene": "Abyss_19",
+        "Completion": {
+          "PlayerBool": "killedInfectedKnight"
+        },
+        "Prerequisites": [
+          [
+            {
+              "PlayerBool": "hasSuperDash"
+            },
+            {
+              "PlayerBool": "hasWalljump"
+            }
+          ]
+        ]
+      },
+      {
+        "Id": "ms20_monarch_wings",
+        "Icon": "Monarch_Wings.png",
+        "TargetScene": "Abyss_21",
+        "Completion": {
+          "PlayerBool": "hasDoubleJump"
+        },
+        "Prerequisites": [
+          [
+            {
+              "PlayerBool": "killedInfectedKnight"
+            }
+          ]
+        ]
+      },
+      {
+        "Id": "ms21_nail2",
+        "Icon": "Coiled_Nail.png",
+        "TargetScene": "Room_nailsmith",
+        "Completion": {
+          "PlayerInt": "nailSmithUpgrades",
+          "Minimum": 2
+        },
+        "Prerequisites": [
+          [
+            {
+              "PlayerBool": "hasDoubleJump"
+            }
+          ]
+        ],
+        "SkippableInRoute": true
+      },
+      {
+        "Id": "ms22_uumuu",
+        "Icon": "Uumuu.png",
+        "TargetScene": "Fungus3_archive_02",
+        "Completion": {
+          "PlayerBool": "killedMegaJellyfish"
+        },
+        "Prerequisites": [
+          [
+            {
+              "PlayerBool": "hasAcidArmour"
+            },
+            {
+              "PlayerBool": "hasDreamNail"
+            }
+          ]
+        ]
+      },
+      {
+        "Id": "ms23_monomon",
+        "Icon": "Monomon.png",
+        "TargetScene": "Fungus3_archive_02",
+        "Completion": {
+          "PlayerBool": "monomonDefeated"
+        },
+        "Prerequisites": [
+          [
+            {
+              "PlayerBool": "killedMegaJellyfish"
+            },
+            {
+              "PlayerBool": "hasDreamNail"
+            }
+          ]
+        ]
+      },
+      {
+        "Id": "ms24_watcher_knights",
+        "Icon": "Watcher_Knight.png",
+        "TargetScene": "Ruins2_03",
+        "Completion": {
+          "PlayerBool": "killedBlackKnight"
+        },
+        "Prerequisites": [
+          [
+            {
+              "PlayerBool": "hasDoubleJump"
+            },
+            {
+              "PlayerBool": "hasWalljump"
+            }
+          ]
+        ]
+      },
+      {
+        "Id": "ms25_lurien",
+        "Icon": "Lurien.png",
+        "TargetScene": "Ruins2_Watcher_Room",
+        "Completion": {
+          "PlayerBool": "lurienDefeated"
+        },
+        "Prerequisites": [
+          [
+            {
+              "PlayerBool": "killedBlackKnight"
+            },
+            {
+              "PlayerBool": "hasDreamNail"
+            }
+          ]
+        ]
+      },
+      {
+        "Id": "ms26_herrah",
+        "Icon": "Herrah.png",
+        "TargetScene": "Deepnest_Spider_Town",
+        "Completion": {
+          "PlayerBool": "hegemolDefeated"
+        },
+        "Prerequisites": [
+          [
+            {
+              "PlayerBool": "hasLantern"
+            },
+            {
+              "PlayerBool": "hasWalljump"
+            },
+            {
+              "PlayerBool": "hasDreamNail"
+            }
+          ]
+        ]
+      },
+      {
+        "Id": "ms27_hollow_knight",
+        "Icon": "Hollow_Knight.png",
+        "TargetScene": "Room_temple",
+        "Completion": {
+          "PlayerBool": "killedHollowKnight"
+        },
+        "Prerequisites": [
+          [
+            {
+              "PlayerBool": "monomonDefeated"
+            },
+            {
+              "PlayerBool": "lurienDefeated"
+            },
+            {
+              "PlayerBool": "hegemolDefeated"
+            }
+          ]
+        ]
+      }
+    ]
   }
 ]

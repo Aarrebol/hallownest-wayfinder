@@ -12,6 +12,7 @@ namespace HallownestWayfinder
     {
         private enum KeyBindingAction
         {
+            ToggleRouteMode,
             ToggleChecklist,
             ToggleHud,
             PreviousStep,
@@ -165,6 +166,8 @@ namespace HallownestWayfinder
             GlobalSettings.Language = Math.Max(0, Math.Min(GlobalSettings.Language, 3));
             GlobalSettings.FreeNavigationDestination = FreeNavigationCatalog.ClampIndex(
                 GlobalSettings.FreeNavigationDestination);
+            GlobalSettings.ToggleRouteModeKey = NormalizeKey(
+                GlobalSettings.ToggleRouteModeKey, KeyCode.F4);
             GlobalSettings.ToggleChecklistKey = NormalizeKey(
                 GlobalSettings.ToggleChecklistKey, KeyCode.F5);
             GlobalSettings.ToggleHudKey = NormalizeKey(GlobalSettings.ToggleHudKey, KeyCode.F6);
@@ -308,6 +311,10 @@ namespace HallownestWayfinder
             };
 
             entries.Add(CreateKeyEntry(
+                LocalizationService.Text("toggle_route_mode_key"),
+                LocalizationService.Text("toggle_route_mode_key_description"),
+                KeyBindingAction.ToggleRouteMode));
+            entries.Add(CreateKeyEntry(
                 LocalizationService.Text("toggle_checklist_key"),
                 LocalizationService.Text("toggle_checklist_key_description"),
                 KeyBindingAction.ToggleChecklist));
@@ -352,6 +359,22 @@ namespace HallownestWayfinder
         }
 
         public void ToggleVisibility() => Progress.Visible = !Progress.Visible;
+
+        public void ToggleRouteMode()
+        {
+            string[] routeIds = new string[RouteCatalog.Routes.Count];
+            for (int index = 0; index < routeIds.Length; index++)
+                routeIds[index] = RouteCatalog.Routes[index].Id;
+
+            int nextIndex = HudTextHelper.NextToggledRouteIndex(routeIds, GlobalSettings.ActiveRoute);
+            if (nextIndex == GlobalSettings.ActiveRoute ||
+                nextIndex < 0 || nextIndex >= RouteCatalog.Routes.Count)
+                return;
+
+            GlobalSettings.ActiveRoute = nextIndex;
+            ClampProgress();
+            InvalidateGameState();
+        }
 
         public void ToggleChecklist()
         {
@@ -533,21 +556,24 @@ namespace HallownestWayfinder
         }
 
         private KeyCode GetKeyBinding(KeyBindingAction action) =>
-            action == KeyBindingAction.ToggleChecklist
-                ? GlobalSettings.ToggleChecklistKey
-                : action == KeyBindingAction.ToggleHud
-                    ? GlobalSettings.ToggleHudKey
-                    : action == KeyBindingAction.PreviousStep
-                        ? GlobalSettings.PreviousStepKey
-                        : action == KeyBindingAction.NextStep
-                            ? GlobalSettings.NextStepKey
-                            : action == KeyBindingAction.RecordWaypoint
-                                ? GlobalSettings.RecordWaypointKey
-                                : GlobalSettings.ToggleFreeNavigationKey;
+            action == KeyBindingAction.ToggleRouteMode
+                ? GlobalSettings.ToggleRouteModeKey
+                : action == KeyBindingAction.ToggleChecklist
+                    ? GlobalSettings.ToggleChecklistKey
+                    : action == KeyBindingAction.ToggleHud
+                        ? GlobalSettings.ToggleHudKey
+                        : action == KeyBindingAction.PreviousStep
+                            ? GlobalSettings.PreviousStepKey
+                            : action == KeyBindingAction.NextStep
+                                ? GlobalSettings.NextStepKey
+                                : action == KeyBindingAction.RecordWaypoint
+                                    ? GlobalSettings.RecordWaypointKey
+                                    : GlobalSettings.ToggleFreeNavigationKey;
 
         private void AssignKeyBinding(KeyBindingAction action, KeyCode key)
         {
-            if (action == KeyBindingAction.ToggleChecklist) GlobalSettings.ToggleChecklistKey = key;
+            if (action == KeyBindingAction.ToggleRouteMode) GlobalSettings.ToggleRouteModeKey = key;
+            else if (action == KeyBindingAction.ToggleChecklist) GlobalSettings.ToggleChecklistKey = key;
             else if (action == KeyBindingAction.ToggleHud) GlobalSettings.ToggleHudKey = key;
             else if (action == KeyBindingAction.PreviousStep) GlobalSettings.PreviousStepKey = key;
             else if (action == KeyBindingAction.NextStep) GlobalSettings.NextStepKey = key;

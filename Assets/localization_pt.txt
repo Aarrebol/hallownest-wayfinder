@@ -6,6 +6,7 @@
 @route.speedrun_5h|Rota 5h NMG
 @route.grubs_46|Larvas 46/46
 @route.save_completion|Completar save
+@route.main_story_casual|História Principal (Iniciantes)
 @language|Idioma
 @language_description|Escolha o idioma usado pelo mod.
 @automatic|Automático
@@ -46,6 +47,9 @@
 @later|{0} ver depois
 @fold_checklist|{0} recolher checklist
 @expand_checklist|{0} expandir checklist
+@switch_to_112|{0} modo 112%
+@switch_to_main_story|{0} história
+@route_switched|Rota alterada: {0}
 @navigation|Navegação:
 @smart_unmapped|Navegação inteligente: trecho ainda não mapeado
 @arrow_approximate|Seta: direção geral (aproximada)
@@ -58,6 +62,8 @@
 @last_stag_to_dirtmouth|Use o Último Besouro para viajar até Dirtmouth
 @save_analyzed|Save analisado
 @prerequisites_missing|Pré-requisitos não detectados
+@toggle_route_mode_key|Tecla: alternar história/112%
+@toggle_route_mode_key_description|Escolha a tecla para alternar entre História Principal e Rota 112%.
 @toggle_checklist_key|Tecla: recolher/expandir checklist
 @toggle_checklist_key_description|Escolha a tecla para recolher ou expandir o checklist de 112%.
 @toggle_key|Tecla: mostrar/ocultar
@@ -346,3 +352,31 @@ grub_hive_external|Colmeia • Entrada|Quebre a parede do túnel do bonde e expl
 grub_hive_internal|Colmeia • Interior|Atravesse as grandes câmaras internas usando os insetos como plataformas.
 grub_collector|Torre do Amor • Três larvas|Derrote o Colecionador e quebre as três jarras no salão superior.
 grub_watcher|Torre do Vigia|Abra as alavancas e procure a sala acima da saída direita da torre.
+
+ms01_dirtmouth|História 01 • Chegar a Dirtmouth|Siga à direita pela Passagem do Rei até Dirtmouth, sua base principal na superfície com lojas e banco.
+ms02_crossroads_station|História 02 • Liberar a estação da Encruzilhada|Pule no poço à direita do banco de Dirtmouth e pague 50 Geo na estação inferior esquerda para liberar a viagem rápida.
+ms03_gruz_mother|História 03 • Derrotar a Mãe Mosca|Vença a Mãe Mosca na grande arena ao sudeste da Encruzilhada para abrir o acesso à vila abandonada.
+ms04_sly|História 04 • Resgatar Sly|Entre na casa à direita da arena da Mãe Mosca e fale com Sly para que ele volte a Dirtmouth e abra sua loja.
+ms05_false_knight|História 05 • Derrotar o Falso Cavaleiro|Suba à arena central da Encruzilhada e derrote o Falso Cavaleiro para obter o Brasão da Cidade e seguir à esquerda.
+ms06_vengeful_spirit|História 06 • Obter Espírito Vingativo|Siga o Xamã ao Monte Ancestral e conclua o desafio para ganhar um feitiço de longo alcance contra Baldurs Anciões.
+ms07_hornet|História 07 • Derrotar Hornet e obter o Manto|Use o Espírito Vingativo para entrar no Caminho Verde e derrote Hornet para desbloquear o dash.
+ms08_compass|História 08 • [Recomendado] Comprar Pena e Bússola|Visite Iselda em Dirtmouth para comprar a Pena e a Bússola Caprichosa e acompanhar sua posição no mapa.
+ms09_mantis_claw|História 09 • Obter a Garra de Louva-a-Deus|Use o dash para entrar nos Ermos Fúngicos, chegue à Vila dos Louva-a-Deus ao sul e pegue a Garra para escalar paredes.
+ms10_city_entry|História 10 • Entrar na Cidade das Lágrimas|Escale a ponte a leste dos Ermos Fúngicos e use o Brasão da Cidade na estátua para entrar na Cidade das Lágrimas.
+ms11_nail1|História 11 • Forjar o Ferrão Afiado|Visite o Ferreiro no canto inferior esquerdo da cidade e pague 250 Geo para aumentar o dano do seu ferrão.
+ms12_soul_master|História 12 • Derrotar Mestre das Almas|Suba o Santuário das Almas no centro da cidade e derrote o Mestre das Almas para aprender o Mergulho Desolador.
+ms13_lantern|História 13 • Comprar a Lanterna de Lumélula|Junte 1800 Geo e compre a Lanterna com Sly em Dirtmouth para iluminar áreas escuras com segurança.
+ms14_crystal_heart|História 14 • Obter o Coração de Cristal|Entre no Pico de Cristal pela Encruzilhada usando a Lanterna ou o Mergulho e alcance o super dash nas minas.
+ms15_dream_nail|História 15 • Obter o Ferrão dos Sonhos|Chegue ao memorial dos Campos de Descanso vindo do Pico ou da Encruzilhada para receber o Ferrão dos Sonhos.
+ms16_waterways|História 16 • Abrir os Esgotos Reais|Use uma Chave Simples na tampa da avenida inferior da Cidade das Lágrimas para acessar os Esgotos Reais.
+ms17_dung_defender|História 17 • Derrotar Defensor do Esterco|Siga os túneis marrons após o banco dos Esgotos e derrote o Defensor do Esterco para liberar a válvula seguinte.
+ms18_ismas_tear|História 18 • Obter a Lágrima de Isma|Atravesse o túnel de espinhos com o Coração de Cristal após o chefe para alcançar o bosque e ganhar imunidade a ácido.
+ms19_broken_vessel|História 19 • Derrotar Receptáculo Quebrado|Desça à Bacia Antiga, atravesse os espinhos a oeste com o Coração de Cristal e vença o Receptáculo Quebrado.
+ms20_monarch_wings|História 20 • Obter as Asas do Monarca|Siga à esquerda após a arena do Receptáculo Quebrado e pegue as Asas do Monarca para liberar o pulo duplo.
+ms21_nail2|História 21 • [Recomendado] Forjar o Ferrão Espiralado|Leve Minério Pálido e Geo ao Ferreiro na Cidade das Lágrimas para a segunda melhoria antes dos chefes finais.
+ms22_uumuu|História 22 • Derrotar Uumuu nos Arquivos|Use a imunidade a ácido para cruzar o Cânion da Névoa até os Arquivos da Professora e derrote Uumuu com ajuda de Quirrel.
+ms23_monomon|História 23 • Quebrar Selo 1: Monomon|Após derrotar Uumuu, aproxime-se do tanque central e use o Ferrão dos Sonhos para encerrar o selo de Monomon.
+ms24_watcher_knights|História 24 • Derrotar Cavaleiros Sentinelas|Suba a Torre do Vigia com pulo duplo no leste da cidade (derrube o lustre acima da arena se quiser facilitar) e vença os Sentinelas.
+ms25_lurien|História 25 • Quebrar Selo 2: Lurien|Suba de elevador até o topo da Torre do Vigia e use o Ferrão dos Sonhos para encerrar o selo de Lurien.
+ms26_herrah|História 26 • Quebrar Selo 3: Herrah|Leve a Lanterna ao Ninho Profundo, chegue à Toca da Besta na Vila Distante e use o Ferrão dos Sonhos em Herrah.
+ms27_hollow_knight|História 27 • Derrotar o Hollow Knight|Com os três selos quebrados, entre no Templo do Ovo Negro na Encruzilhada e derrote o Hollow Knight para concluir a história.

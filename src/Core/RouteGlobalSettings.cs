@@ -19,6 +19,7 @@ namespace HallownestWayfinder
         public bool WaypointRecorderEnabled { get; set; }
         public bool FreeNavigationEnabled { get; set; }
         public int FreeNavigationDestination { get; set; }
+        public KeyCode ToggleRouteModeKey { get; set; } = KeyCode.F4;
         public KeyCode ToggleChecklistKey { get; set; } = KeyCode.F5;
         public KeyCode ToggleHudKey { get; set; } = KeyCode.F6;
         public KeyCode PreviousStepKey { get; set; } = KeyCode.F7;

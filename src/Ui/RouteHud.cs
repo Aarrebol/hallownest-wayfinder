@@ -47,6 +47,7 @@ namespace HallownestWayfinder
             public int ChecklistMode;
             public NavigationKind NavigationKind;
             public string NavigationLabel = string.Empty;
+            public KeyCode ToggleRouteModeKey;
             public KeyCode ToggleChecklistKey;
             public KeyCode ToggleKey;
             public KeyCode PreviousKey;
@@ -89,6 +90,14 @@ namespace HallownestWayfinder
             HallownestWayfinderMod? mod = Mod;
             if (mod == null) return;
 
+            if (Input.GetKeyDown(mod.GlobalSettings.ToggleRouteModeKey))
+            {
+                mod.ToggleRouteMode();
+                _waypointMessage = string.Format(CultureInfo.InvariantCulture,
+                    LocalizationService.Text("route_switched"),
+                    LocalizationService.RouteName(mod.CurrentRoute));
+                _waypointMessageUntil = Time.unscaledTime + 2.5f;
+            }
             if (Input.GetKeyDown(mod.GlobalSettings.ToggleChecklistKey)) mod.ToggleChecklist();
             if (Input.GetKeyDown(mod.GlobalSettings.ToggleHudKey)) mod.ToggleVisibility();
             if (Input.GetKeyDown(mod.GlobalSettings.PreviousStepKey)) mod.PreviousStep();
@@ -299,6 +308,7 @@ namespace HallownestWayfinder
                 cached.NavigationMode == mod.GlobalSettings.NavigationMode &&
                 cached.ChecklistMode == mod.GlobalSettings.ChecklistMode &&
                 cached.NavigationKind == navigation.Kind && cached.NavigationLabel == navigation.Label &&
+                cached.ToggleRouteModeKey == mod.GlobalSettings.ToggleRouteModeKey &&
                 cached.ToggleChecklistKey == mod.GlobalSettings.ToggleChecklistKey &&
                 cached.ToggleKey == mod.GlobalSettings.ToggleHudKey &&
                 cached.PreviousKey == mod.GlobalSettings.PreviousStepKey &&
@@ -329,6 +339,7 @@ namespace HallownestWayfinder
                 ChecklistMode = mod.GlobalSettings.ChecklistMode,
                 NavigationKind = navigation.Kind,
                 NavigationLabel = navigation.Label,
+                ToggleRouteModeKey = mod.GlobalSettings.ToggleRouteModeKey,
                 ToggleChecklistKey = mod.GlobalSettings.ToggleChecklistKey,
                 ToggleKey = mod.GlobalSettings.ToggleHudKey,
                 PreviousKey = mod.GlobalSettings.PreviousStepKey,
@@ -373,10 +384,12 @@ namespace HallownestWayfinder
                 layout.Checklist = WrapIfNeeded(rawChecklist, _footerStyle, layout.ContentWidth, isChinese);
             }
 
-            string rawFooter = string.Empty;
+            string rawFooter = Action(
+                mod.CurrentRoute.Id == "completion_112" ? "switch_to_main_story" : "switch_to_112",
+                layout.ToggleRouteModeKey) + separator;
             if (RouteSupportsChecklist(mod))
             {
-                rawFooter = Action(layout.ChecklistMode == 2 ? "expand_checklist" : "fold_checklist",
+                rawFooter += Action(layout.ChecklistMode == 2 ? "expand_checklist" : "fold_checklist",
                     layout.ToggleChecklistKey) + separator;
             }
             rawFooter += Action("hide", layout.ToggleKey);
