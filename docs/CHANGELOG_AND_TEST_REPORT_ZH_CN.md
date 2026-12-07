@@ -2,7 +2,7 @@
 
 > **版权与修改声明（GPL-3.0）**
 > 本项目衍生自上游开源项目 [srryabouthemess/hallownest-wayfinder](https://github.com/srryabouthemess/hallownest-wayfinder)（上游版本 `v0.12.0`，提交 `e4156df`）。
-> 依照 GNU General Public License v3.0 第 5 条要求，在此声明本版本已于 **2026-12-07** 完成简体中文本地化与中文 UI/字体适配修改，并继续以 **GPL-3.0** 协议完整保留上游许可证、版权与第三方声明（见 `LICENSE`、`THIRD_PARTY_NOTICES.md`、`THIRD_PARTY_LICENSES/`）。本修改版本仅作本地使用交付，未向上游提交 PR 或公开发布。
+> 依照 GNU General Public License v3.0 第 5 条要求，在此声明本 Fork（`Aarrebol/hallownest-wayfinder`）已于 **2026-12-07** 完成简体中文本地化、中文 UI/字体与透明度适配以及普通主线引导模式扩展，并继续以 **GPL-3.0** 协议完整保留上游许可证、版权与第三方声明（见 `LICENSE`、`THIRD_PARTY_NOTICES.md`、`THIRD_PARTY_LICENSES/`）。
 
 ---
 
@@ -61,7 +61,7 @@
 - **参考程序集**：官方 `hk-modding/api` `1.5.78.11833-77`（SHA-256 校验通过，与上游 CI 完全一致）
 - **编译命令**：
   ```powershell
-  dotnet build HallownestWayfinder.csproj -c Release --no-restore -warnaserror -p:HollowKnightRefs="C:\Users\14583\AppData\Local\HallownestWayfinderRefs\managed"
+  dotnet build HallownestWayfinder.csproj -c Release --no-restore -warnaserror -p:HollowKnightRefs="<HollowKnightRefs目录>"
   ```
 - **编译结果**：0 个错误，0 个警告（开启 `EnableNETAnalyzers`、`EnforceCodeStyleInBuild` 与 `-warnaserror`）。
 
@@ -69,7 +69,7 @@
 
 - **测试命令**：
   ```powershell
-  dotnet test tests/HallownestWayfinder.Tests/HallownestWayfinder.Tests.csproj -c Release --no-restore -warnaserror -p:HollowKnightRefs="C:\Users\14583\AppData\Local\HallownestWayfinderRefs\managed"
+  dotnet test tests/HallownestWayfinder.Tests/HallownestWayfinder.Tests.csproj -c Release --no-restore -warnaserror -p:HollowKnightRefs="<HollowKnightRefs目录>"
   ```
 - **测试覆盖范围**：
   - 上游原有 25 项测试（图标资源存在性、4 条路线步骤总数、46 只幼虫场景校验、步骤 ID 唯一性、`PlayerData` 字段与类型反射校验、保存补全前置条件、路线图门控 BFS 连通性、112% 清单计算、路径点记录器、自由导航目的地、v4 存档迁移等）。
@@ -81,8 +81,8 @@
 
 ## 3. 已知问题与限制
 
-1. **本地游戏版本差异（Unity 6 vs 1.5.78.11833）**：
-   - 本地 `G:\steam\steamapps\common\Hollow Knight` 为 Unity 6（`6000.0.61f1` / `12620`）且未安装 Modding API，因此本轮未向该目录写入任何文件；用户需先按 `INSTALL_AND_USAGE_ZH_CN.md` 在 Steam 切换至 `1.5.78.11833` 分支并用 Lumafly 安装 Modding API 后再实机运行。
+1. **游戏版本兼容性（Unity 6 vs 1.5.78.11833）**：
+   - 官方 Modding API（`1.5.78.11833-77`）与本 Mod 均面向《空洞骑士》`1.5.78.11833`（Unity 2020.2.2f1）。若 Steam 客户端已自动更新至 Unity 6（`6000.0.61f1` / `12620`），需先按 `INSTALL_AND_USAGE_ZH_CN.md` 在 Steam 切换至 `1.5.78.11833` 测试分支并用 Lumafly 安装 Modding API 后再运行。
 2. **Mod 菜单即时语言刷新限制**：
    - Hollow Knight Modding API 的 `IMenuMod` 在打开 Mod 菜单页面时生成静态选项列表；若在 Mod 菜单内刚切换语言，游戏内 HUD 会立即切换为新语言，但当前已打开的菜单页文字需重新进入该菜单页后刷新（此为 Modding API `IMenuMod` 机制限制）。
 3. **无头环境无法自动截图验证实机 Unity IMGUI 渲染**：

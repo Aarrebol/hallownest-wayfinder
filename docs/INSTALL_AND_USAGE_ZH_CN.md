@@ -6,10 +6,10 @@
 
 ## 1. 重要兼容提醒（必读）
 
-检测到当前电脑 `G:\steam\steamapps\common\Hollow Knight` 已被 Steam 更新至 **Unity 6 版本（`6000.0.61f1` / 游戏修订版 `12620`）**，且尚未安装 Modding API。
+检测到如果你当前的 Steam 版《空洞骑士》已自动更新至 **Unity 6 版本（`6000.0.61f1` / 游戏修订版 `12620`）**，请注意以下兼容性要求：
 
 - **Modding API（1.5.78.11833-77）、Lumafly 以及 Hallownest Wayfinder 均基于《空洞骑士》`1.5.78.11833`（Unity 2020.2.2f1）构建，无法直接运行在 Unity 6（12620）上。**
-- 你的旧存档 `user1_1.5.78.11833.dat` 也正好来自 `1.5.78.11833` 版本，切回 `1.5.78.11833` 后即可继续正常游玩。
+- 如你的存档来自 `1.5.78.11833` 版本（如 `user1_1.5.78.11833.dat`），在 Steam 切回 `1.5.78.11833` 分支后即可继续正常游玩。
 
 ### 第一步：在 Steam 将游戏切换回 `1.5.78.11833`
 
@@ -22,7 +22,7 @@
 ### 第二步：使用 Lumafly 安装 Modding API
 
 1. 打开 **Lumafly**（如果尚未下载，可前往官方 GitHub Release 获取 `TheMulhima/Lumafly`）。
-2. 确认 Lumafly 识别到的游戏路径为 `G:\steam\steamapps\common\Hollow Knight`，版本为 `1.5.78.11833`。
+2. 确认 Lumafly 识别到的游戏路径为你的 `<Steam安装目录>\steamapps\common\Hollow Knight`，版本为 `1.5.78.11833`。
 3. 按 Lumafly 提示安装 **Hollow Knight Modding API**（会自动生成 `hollow_knight_Data\Managed\Mods` 目录）。
 
 ---
@@ -34,14 +34,14 @@
 1. 解压 `HallownestWayfinder-v0.12.0-zh-cn-casual.zip`（如只需纯汉化基础版可使用 `HallownestWayfinder-v0.12.0-zh-cn.zip`）。
 2. 将解压后的 `HallownestWayfinder` 文件夹（内含 `HallownestWayfinder.dll`）整个复制到：
    ```text
-   G:\steam\steamapps\common\Hollow Knight\hollow_knight_Data\Managed\Mods\
+   <Steam安装目录>\steamapps\common\Hollow Knight\hollow_knight_Data\Managed\Mods\
    ```
 3. 最终路径应为：
    `...\hollow_knight_Data\Managed\Mods\HallownestWayfinder\HallownestWayfinder.dll`
 
 ### 方法 B：直接使用 DLL
 
-1. 在 `G:\steam\steamapps\common\Hollow Knight\hollow_knight_Data\Managed\Mods\` 下新建文件夹 `HallownestWayfinder`。
+1. 在 `<Steam安装目录>\steamapps\common\Hollow Knight\hollow_knight_Data\Managed\Mods\` 下新建文件夹 `HallownestWayfinder`。
 2. 将 `HallownestWayfinder.dll` 复制到该文件夹中。
 
 ---
@@ -99,16 +99,16 @@
 
 ### 卸载模组
 
-1. 删除 `G:\steam\steamapps\common\Hollow Knight\hollow_knight_Data\Managed\Mods\HallownestWayfinder` 文件夹即可完全卸载，不会修改原版游戏本体文件。
-2. 如需连同全局配置一并清理，可删除存档目录下与模组相关的 `.GlobalSettings.json`（通常位于 `C:\Users\14583\AppData\LocalLow\Team Cherry\Hollow Knight\`）。
+1. 删除 `<Steam安装目录>\steamapps\common\Hollow Knight\hollow_knight_Data\Managed\Mods\HallownestWayfinder` 文件夹即可完全卸载，不会修改原版游戏本体文件。
+2. 如需连同全局配置一并清理，可删除存档目录下与模组相关的 `.GlobalSettings.json`（通常位于 `%USERPROFILE%\AppData\LocalLow\Team Cherry\Hollow Knight\`）。
 
 ### 恢复存档备份
 
-本次操作已在 `E:\projets\hk-backups\` 下为你自动备份了原始存档目录 `C:\Users\14583\AppData\LocalLow\Team Cherry\Hollow Knight`。如需回滚存档：
+建议在安装任何 Mod 前先备份你的存档目录 `%USERPROFILE%\AppData\LocalLow\Team Cherry\Hollow Knight`。如需回滚存档：
 
 1. 关闭《空洞骑士》和 Steam 云同步（或在游戏关闭状态下操作）。
-2. 将 `E:\projets\hk-backups\<备份文件夹>` 中的存档文件复制回：
+2. 将事先备份文件夹中的存档文件复制回：
    ```text
-   C:\Users\14583\AppData\LocalLow\Team Cherry\Hollow Knight\
+   %USERPROFILE%\AppData\LocalLow\Team Cherry\Hollow Knight\
    ```
 3. 如需恢复 Steam 原版最新分支（Unity 6），在 Steam 属性 → 测试版中将分支改回 **无（None）** 即可。

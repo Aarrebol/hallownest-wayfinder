@@ -4,6 +4,12 @@ An in-game route guide and navigation assistant for Hollow Knight.
 
 [![CI](https://github.com/srryabouthemess/hallownest-wayfinder/actions/workflows/ci.yml/badge.svg)](https://github.com/srryabouthemess/hallownest-wayfinder/actions/workflows/ci.yml)
 
+> **简体中文 Fork 说明（基于上游 [srryabouthemess/hallownest-wayfinder](https://github.com/srryabouthemess/hallownest-wayfinder) `v0.12.0`，遵循 GPL-3.0 协议）**：
+> - **完整简体中文本地化**：覆盖全部 Mod 菜单、HUD 文本、自由导航地标、112% 清单、状态提示以及全部路线步骤（采用《空洞骑士》官方简体中文译名），支持自动跟随游戏语言或手动切换（简体中文 / English / 葡萄牙语）。
+> - **中文 HUD 与防遮挡优化**：支持游戏内/系统合法中文字体解析、无空格长中文自动换行、**4 档背景透明度**（含默认半透明与文字阴影）以及 **`F5` 一键折叠/展开 112% 清单**。
+> - **普通主线引导模式与一键切换**：新增 27 步低剧透首次通关路线 **`普通主线引导`（`main_story_casual`）**，支持自由探索后自动重算出口，并可通过 **`F4`** 在「普通主线引导」与「112% 全收集路线」间一键切换。
+> - 中文文档：[安装与使用说明](docs/INSTALL_AND_USAGE_ZH_CN.md) · [简体中文术语表](docs/TERMINOLOGY_ZH_CN.md) · [修改记录与测试报告](docs/CHANGELOG_AND_TEST_REPORT_ZH_CN.md)
+
 Hallownest Wayfinder displays the next objective of a guided route inside the game. It can automatically detect completed objectives, provide room-aware navigation and keep separate progress for each save file.
 
 > The project is under active development. It currently includes a guided 112% playthrough and a safe, glitchless route for the five-hour speedrun achievement.
