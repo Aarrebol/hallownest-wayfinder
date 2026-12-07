@@ -162,6 +162,38 @@ namespace HallownestWayfinder.Tests
             Assert.Equal("-", asciiOnly.EmDash);
         }
 
+        [Fact]
+        public void PerSaveProgressIsIsolatedBetweenSaveSlots()
+        {
+            RouteProgress saveOne = new RouteProgress();
+            RouteProgress saveTwo = new RouteProgress();
+
+            saveOne.StepByRoute["completion_112"] = 24;
+            saveOne.SaveCompletionDismissedStepIds.Add("c04_nail1");
+
+            saveTwo.StepByRoute["completion_112"] = 3;
+            saveTwo.StepByRoute["speedrun_5h"] = 12;
+
+            Assert.Equal(24, saveOne.StepByRoute["completion_112"]);
+            Assert.Equal(3, saveTwo.StepByRoute["completion_112"]);
+            Assert.False(saveOne.StepByRoute.ContainsKey("speedrun_5h"));
+            Assert.Empty(saveTwo.SaveCompletionDismissedStepIds);
+        }
+
+        [Fact]
+        public void AutomaticStepCompletionTracksGameStateTransition()
+        {
+            RouteStep hornet = RouteCatalog.Routes
+                .Single(route => route.Id == "completion_112")
+                .Steps.Single(step => step.Id == "hornet");
+
+            TestGameState state = new TestGameState();
+            Assert.False(hornet.IsComplete(state));
+
+            state.Bools["hasDash"] = true;
+            Assert.True(hornet.IsComplete(state));
+        }
+
         private static Dictionary<string, string> ReadUiEntries(string fileName)
         {
             Dictionary<string, string> result = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -206,6 +238,30 @@ namespace HallownestWayfinder.Tests
                 .Distinct(StringComparer.Ordinal)
                 .OrderBy(value => value, StringComparer.Ordinal)
                 .ToArray();
+        }
+
+        private sealed class TestGameState : IGameState
+        {
+            public Dictionary<string, bool> Bools { get; } =
+                new Dictionary<string, bool>(StringComparer.Ordinal);
+            public string SceneName { get; set; } = string.Empty;
+            public bool AtBench { get; set; }
+            public string RespawnScene { get; set; } = string.Empty;
+            public int RelicCount { get; set; }
+            public int CompletedPantheons { get; set; }
+            public int GrubsCollected { get; set; }
+            public int GrubSceneCount { get; set; }
+            public int CharmsOwned { get; set; }
+            public int MaxHealthBase { get; set; }
+            public int SoulReserveMaximum { get; set; }
+            public int NailUpgrades { get; set; }
+            public int CurrentEssence { get; set; }
+            public int SpentEssence { get; set; }
+
+            public bool GetBool(string field) => Bools.TryGetValue(field, out bool value) && value;
+            public int GetInt(string field) => 0;
+            public bool HasVisitedScene(string scene) => false;
+            public bool HasRescuedGrub(string scene) => false;
         }
     }
 }
