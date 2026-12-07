@@ -11,6 +11,7 @@
 @automatic|Automático
 @portuguese|Português (Brasil)
 @english|English
+@chinese_simplified|Chinês (Simplificado)
 @ui_size|Tamanho da interface
 @ui_size_description|Altera o tamanho do painel de objetivo.
 @small|Pequeno

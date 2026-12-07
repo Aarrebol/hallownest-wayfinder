@@ -84,6 +84,7 @@ namespace HallownestWayfinder.Tests
         {
             HashSet<string> english = ReadLocalizationIds("localization_en.txt");
             HashSet<string> portuguese = ReadLocalizationIds("localization_pt.txt");
+            HashSet<string> chinese = ReadLocalizationIds("localization_zh.txt");
 
             foreach ((RoutePlan route, RouteStep step) in AllSteps())
             {
@@ -91,6 +92,8 @@ namespace HallownestWayfinder.Tests
                     $"Route '{route.Id}', step '{step.Id}' is missing English localization.");
                 Assert.True(portuguese.Contains(step.Id),
                     $"Route '{route.Id}', step '{step.Id}' is missing Portuguese localization.");
+                Assert.True(chinese.Contains(step.Id),
+                    $"Route '{route.Id}', step '{step.Id}' is missing Simplified Chinese localization.");
             }
         }
 
@@ -99,10 +102,13 @@ namespace HallownestWayfinder.Tests
         {
             HashSet<string> english = ReadUiLocalizationKeys("localization_en.txt");
             HashSet<string> portuguese = ReadUiLocalizationKeys("localization_pt.txt");
+            HashSet<string> chinese = ReadUiLocalizationKeys("localization_zh.txt");
 
             Assert.NotEmpty(english);
             Assert.True(english.SetEquals(portuguese),
                 "Portuguese and English interface localization keys differ.");
+            Assert.True(english.SetEquals(chinese),
+                "Simplified Chinese and English interface localization keys differ.");
         }
 
         [Fact]

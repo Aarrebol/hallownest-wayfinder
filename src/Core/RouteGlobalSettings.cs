@@ -12,7 +12,7 @@ namespace HallownestWayfinder
         public int ChecklistMode { get; set; }
         // Index of the selected route in RouteCatalog.Routes.
         public int ActiveRoute { get; set; }
-        // 0 = automatic, 1 = Portuguese (Brazil), 2 = English.
+        // 0 = automatic, 1 = Portuguese (Brazil), 2 = English, 3 = Simplified Chinese.
         public int Language { get; set; }
         public bool WaypointRecorderEnabled { get; set; }
         public bool FreeNavigationEnabled { get; set; }

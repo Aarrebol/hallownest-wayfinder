@@ -11,6 +11,7 @@
 @automatic|Automatic
 @portuguese|Portuguese (Brazil)
 @english|English
+@chinese_simplified|Chinese (Simplified)
 @ui_size|Interface size
 @ui_size_description|Changes the size of the objective panel.
 @small|Small

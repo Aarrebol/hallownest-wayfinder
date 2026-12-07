@@ -1,6 +1,9 @@
-using GlobalEnums;
+using System;
+using System.Collections.Generic;
 using System.Globalization;
+using GlobalEnums;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace HallownestWayfinder
 {
@@ -12,6 +15,12 @@ namespace HallownestWayfinder
         private Texture2D _background = null!;
         private Texture2D _medallion = null!;
         private Texture2D _arrow = null!;
+        private Font? _latinFont;
+        private Font? _chineseFont;
+        private Font? _ownedChineseFont;
+        private bool _chineseFontAttempted;
+        private ModLanguage? _activeFontLanguage;
+        private HudSymbols _symbols = new HudSymbols();
         private int _lastStep = -1;
         private string? _lastRouteId;
         private float _transitionStarted;
@@ -28,8 +37,9 @@ namespace HallownestWayfinder
             public int CompletedSteps;
             public int TotalSteps;
             public int ScreenWidth;
+            public int ScreenHeight;
             public int UiSize;
-            public bool English;
+            public ModLanguage Language;
             public bool Available;
             public bool Completed;
             public int NavigationMode;
@@ -145,7 +155,8 @@ namespace HallownestWayfinder
             float reveal = _transitionStarted <= 0f ? 1f : Mathf.Clamp01(elapsed / 0.28f);
             reveal = reveal * reveal * (3f - 2f * reveal);
             float slide = (1f - reveal) * 24f * layout.Scale;
-            Rect panel = new Rect(Screen.width - layout.Width - 16f + slide, 18f,
+            float panelY = Mathf.Clamp(18f, 4f, Mathf.Max(4f, Screen.height - layout.PanelHeight - 8f));
+            Rect panel = new Rect(Screen.width - layout.Width - 16f + slide, panelY,
                 layout.Width, layout.PanelHeight);
 
             Color previousColor = GUI.color;
@@ -207,7 +218,8 @@ namespace HallownestWayfinder
         private void DrawCompleted(HudLayout layout)
         {
             NavigationResult navigation = _navigation.GetValueOrDefault();
-            Rect panel = new Rect(Screen.width - layout.Width - 16f, 18f,
+            float panelY = Mathf.Clamp(18f, 4f, Mathf.Max(4f, Screen.height - layout.PanelHeight - 8f));
+            Rect panel = new Rect(Screen.width - layout.Width - 16f, panelY,
                 layout.Width, layout.PanelHeight);
 
             GUI.DrawTexture(panel, _background);
@@ -244,6 +256,10 @@ namespace HallownestWayfinder
 
         private HudLayout GetLayout(HallownestWayfinderMod mod, RouteStep? step)
         {
+            LocalizationService.RefreshAutomaticLanguage();
+            ModLanguage language = LocalizationService.CurrentLanguage;
+            ApplyFontForLanguage(language);
+
             IGameState? state = mod.CurrentGameState;
             IGameState? layoutState = ShouldShowChecklist(mod) ? state : null;
             NavigationResult navigation = _navigation.GetValueOrDefault();
@@ -255,7 +271,8 @@ namespace HallownestWayfinder
             if (cached != null && cached.RouteId == mod.CurrentRoute.Id &&
                 cached.StepId == (step?.Id ?? string.Empty) && cached.StepIndex == currentStep &&
                 cached.CompletedSteps == completedSteps && cached.ScreenWidth == Screen.width &&
-                cached.UiSize == mod.GlobalSettings.UiSize && cached.English == LocalizationService.IsEnglish &&
+                cached.ScreenHeight == Screen.height &&
+                cached.UiSize == mod.GlobalSettings.UiSize && cached.Language == language &&
                 cached.Available == available && cached.Completed == completed &&
                 cached.NavigationMode == mod.GlobalSettings.NavigationMode &&
                 cached.ChecklistMode == mod.GlobalSettings.ChecklistMode &&
@@ -279,8 +296,9 @@ namespace HallownestWayfinder
                 CompletedSteps = completedSteps,
                 TotalSteps = mod.CurrentRoute.Steps.Count,
                 ScreenWidth = Screen.width,
+                ScreenHeight = Screen.height,
                 UiSize = mod.GlobalSettings.UiSize,
-                English = LocalizationService.IsEnglish,
+                Language = language,
                 Available = available,
                 Completed = completed,
                 NavigationMode = mod.GlobalSettings.NavigationMode,
@@ -300,54 +318,76 @@ namespace HallownestWayfinder
             layout.FreeNavigationDestinationName = FreeNavigationCatalog.Name(
                 FreeNavigationCatalog.Get(layout.FreeNavigationDestination));
 
+            bool isChinese = language == ModLanguage.SimplifiedChinese;
             layout.Scale = layout.UiSize == 0 ? 0.78f : layout.UiSize == 2 ? 1.22f : 1f;
-            _titleStyle.fontSize = Mathf.RoundToInt(14f * layout.Scale);
+            _titleStyle.fontSize = Mathf.RoundToInt((isChinese ? 15f : 14f) * layout.Scale);
             _bodyStyle.fontSize = Mathf.RoundToInt((completed ? 18f : 16f) * layout.Scale);
-            _footerStyle.fontSize = Mathf.RoundToInt(12f * layout.Scale);
-            layout.Width = Mathf.Min(Mathf.Clamp(Screen.width * 0.30f * layout.Scale,
-                300f, 680f), Screen.width - 32f);
+            _footerStyle.fontSize = Mathf.RoundToInt((isChinese ? 13f : 12f) * layout.Scale);
+            float widthRatio = isChinese ? 0.32f : 0.30f;
+            float minWidth = isChinese ? 320f : 300f;
+            float maxWidth = isChinese ? 700f : 680f;
+            layout.Width = Mathf.Min(Mathf.Clamp(Screen.width * widthRatio * layout.Scale,
+                minWidth, maxWidth), Screen.width - 32f);
             layout.Padding = 34f * layout.Scale;
             layout.ContentWidth = layout.Width - layout.Padding * 2f;
-            layout.Heading = LocalizationService.RouteName(mod.CurrentRoute).ToUpperInvariant() +
-                "  •  " + (mod.IsSaveCompletion ? completedSteps : completed ? layout.TotalSteps : currentStep + 1) +
+
+            string separator = "  " + _symbols.Bullet + "  ";
+            string rawHeading = (isChinese
+                ? LocalizationService.RouteName(mod.CurrentRoute)
+                : LocalizationService.RouteName(mod.CurrentRoute).ToUpperInvariant()) +
+                separator + (mod.IsSaveCompletion ? completedSteps : completed ? layout.TotalSteps : currentStep + 1) +
                 "/" + layout.TotalSteps;
-            layout.Checklist = ShouldShowChecklist(mod) && state != null
+            layout.Heading = WrapIfNeeded(rawHeading, _titleStyle, layout.ContentWidth, isChinese);
+
+            string? rawChecklist = ShouldShowChecklist(mod) && state != null
                 ? CompletionChecklist.Format(state, mod.GlobalSettings.ChecklistMode == 0)
                 : null;
-            layout.Footer = Action("hide", layout.ToggleKey);
+            if (rawChecklist != null)
+            {
+                if (_symbols.Bullet != "•") rawChecklist = rawChecklist.Replace("•", _symbols.Bullet);
+                layout.Checklist = WrapIfNeeded(rawChecklist, _footerStyle, layout.ContentWidth, isChinese);
+            }
+
+            string rawFooter = Action("hide", layout.ToggleKey);
             if (layout.WaypointRecorderEnabled)
-                layout.Footer += "  •  " + Action("record_waypoint", layout.RecordWaypointKey);
+                rawFooter += separator + Action("record_waypoint", layout.RecordWaypointKey);
             if (layout.FreeNavigationEnabled)
-                layout.Footer += "  •  " + Action("stop_free_navigation",
+                rawFooter += separator + Action("stop_free_navigation",
                     layout.ToggleFreeNavigationKey);
 
             bool navigationVisible = layout.NavigationMode != 2 && _navigation.HasValue;
             if (navigationVisible)
             {
-                layout.NavigationText = layout.FreeNavigationEnabled
-                    ? "◇ " + string.Format(CultureInfo.InvariantCulture,
+                string rawNavigation = layout.FreeNavigationEnabled
+                    ? _symbols.Diamond + " " + string.Format(CultureInfo.InvariantCulture,
                         LocalizationService.Text("free_navigation_active"),
-                        layout.FreeNavigationDestinationName) + "  •  " + navigation.Label
+                        layout.FreeNavigationDestinationName) + separator + navigation.Label
                     : navigation.Kind == NavigationKind.Precise
-                        ? "◇ " + LocalizationService.Text("navigation") + " " + navigation.Label
+                        ? _symbols.Diamond + " " + LocalizationService.Text("navigation") + " " + navigation.Label
                         : navigation.Kind == NavigationKind.Transport || navigation.Kind == NavigationKind.Arrived
-                            ? "◇ " + navigation.Label
+                            ? _symbols.Diamond + " " + navigation.Label
                             : navigation.Kind == NavigationKind.Unmapped
-                                ? "◇ " + LocalizationService.Text("smart_unmapped")
-                                : "◇ " + LocalizationService.Text("arrow_approximate");
+                                ? _symbols.Diamond + " " + LocalizationService.Text("smart_unmapped")
+                                : _symbols.Diamond + " " + LocalizationService.Text("arrow_approximate");
+                if (_symbols.EmDash != "—") rawNavigation = rawNavigation.Replace("—", _symbols.EmDash);
+                layout.NavigationText = WrapIfNeeded(rawNavigation, _footerStyle, layout.ContentWidth, isChinese);
             }
+
+            float lineSafety = isChinese ? 2f * layout.Scale : 0f;
 
             if (completed)
             {
-                layout.Objective = LocalizationService.Text("route_completed");
-                layout.HeadingHeight = _titleStyle.CalcHeight(new GUIContent(layout.Heading), layout.ContentWidth);
-                layout.ObjectiveHeight = _bodyStyle.CalcHeight(new GUIContent(layout.Objective), layout.ContentWidth);
+                layout.Objective = WrapIfNeeded(LocalizationService.Text("route_completed"),
+                    _bodyStyle, layout.ContentWidth, isChinese);
+                layout.Footer = WrapIfNeeded(rawFooter, _footerStyle, layout.ContentWidth, isChinese);
+                layout.HeadingHeight = MeasureHeight(_titleStyle, layout.Heading, layout.ContentWidth, lineSafety);
+                layout.ObjectiveHeight = MeasureHeight(_bodyStyle, layout.Objective, layout.ContentWidth, lineSafety);
                 layout.ChecklistHeight = layout.Checklist == null ? 0f :
-                    _footerStyle.CalcHeight(new GUIContent(layout.Checklist), layout.ContentWidth);
+                    MeasureHeight(_footerStyle, layout.Checklist, layout.ContentWidth, lineSafety);
                 layout.NavigationHeight = navigationVisible
-                    ? _footerStyle.CalcHeight(new GUIContent(layout.NavigationText), layout.ContentWidth)
+                    ? MeasureHeight(_footerStyle, layout.NavigationText, layout.ContentWidth, lineSafety)
                     : 0f;
-                layout.FooterHeight = _footerStyle.CalcHeight(new GUIContent(layout.Footer), layout.ContentWidth);
+                layout.FooterHeight = MeasureHeight(_footerStyle, layout.Footer, layout.ContentWidth, lineSafety);
                 layout.PanelHeight = 25f * layout.Scale + layout.HeadingHeight + 14f * layout.Scale +
                     layout.ObjectiveHeight + 12f * layout.Scale +
                     (layout.NavigationHeight > 0f ? layout.NavigationHeight + 12f * layout.Scale : 0f) +
@@ -357,47 +397,52 @@ namespace HallownestWayfinder
                 return layout;
             }
 
-            layout.Objective = (step!.SkippableInRoute
+            string rawObjective = (step!.SkippableInRoute
                 ? LocalizationService.Text("optional") + " " : string.Empty) +
                 LocalizationService.StepTitle(step);
-            layout.Hint = "→ " + LocalizationService.StepHint(step);
+            string rawHint = _symbols.Arrow + " " + LocalizationService.StepHint(step);
             string back = Action("back", layout.PreviousKey);
-            string hide = layout.Footer;
+            string hide = rawFooter;
             if (mod.IsSaveCompletion)
             {
-                layout.Footer = (available
+                rawFooter = (available
                     ? LocalizationService.Text("save_analyzed")
                     : LocalizationService.Text("prerequisites_missing")) +
-                    "  •  " + Action("later", layout.NextKey) +
-                    "  •  " + back + "  •  " + hide;
+                    separator + Action("later", layout.NextKey) +
+                    separator + back + separator + hide;
             }
             else if (step.IsAutomaticallyTracked)
             {
-                layout.Footer = LocalizationService.Text("automatic_progress") +
-                    (step.SkippableInRoute ? "  •  " + Action("skip", layout.NextKey) : string.Empty) +
-                    "  •  " + back + "  •  " + hide;
+                rawFooter = LocalizationService.Text("automatic_progress") +
+                    (step.SkippableInRoute ? separator + Action("skip", layout.NextKey) : string.Empty) +
+                    separator + back + separator + hide;
             }
             else
             {
-                layout.Footer = Action("complete", layout.NextKey) +
-                    "  •  " + back + "  •  " + hide;
+                rawFooter = Action("complete", layout.NextKey) +
+                    separator + back + separator + hide;
             }
 
             layout.Icon = IconLoader.Get(step.Icon);
             layout.IconSize = layout.Icon == null ? 0f : 78f * layout.Scale;
             layout.IconGap = layout.Icon == null ? 0f : 12f * layout.Scale;
             layout.BodyWidth = layout.ContentWidth - layout.IconSize - layout.IconGap;
-            layout.HeadingHeight = _titleStyle.CalcHeight(new GUIContent(layout.Heading), layout.ContentWidth);
-            layout.ObjectiveHeight = _bodyStyle.CalcHeight(new GUIContent(layout.Objective), layout.BodyWidth);
-            layout.HintHeight = _bodyStyle.CalcHeight(new GUIContent(layout.Hint), layout.BodyWidth);
-            layout.FooterHeight = _footerStyle.CalcHeight(new GUIContent(layout.Footer), layout.ContentWidth);
+
+            layout.Objective = WrapIfNeeded(rawObjective, _bodyStyle, layout.BodyWidth, isChinese);
+            layout.Hint = WrapIfNeeded(rawHint, _bodyStyle, layout.BodyWidth, isChinese);
+            layout.Footer = WrapIfNeeded(rawFooter, _footerStyle, layout.ContentWidth, isChinese);
+
+            layout.HeadingHeight = MeasureHeight(_titleStyle, layout.Heading, layout.ContentWidth, lineSafety);
+            layout.ObjectiveHeight = MeasureHeight(_bodyStyle, layout.Objective, layout.BodyWidth, lineSafety);
+            layout.HintHeight = MeasureHeight(_bodyStyle, layout.Hint, layout.BodyWidth, lineSafety);
+            layout.FooterHeight = MeasureHeight(_footerStyle, layout.Footer, layout.ContentWidth, lineSafety);
             layout.BodyHeight = Mathf.Max(layout.IconSize,
                 layout.ObjectiveHeight + 8f * layout.Scale + layout.HintHeight);
             layout.NavigationHeight = navigationVisible
-                ? _footerStyle.CalcHeight(new GUIContent(layout.NavigationText), layout.ContentWidth)
+                ? MeasureHeight(_footerStyle, layout.NavigationText, layout.ContentWidth, lineSafety)
                 : 0f;
             layout.ChecklistHeight = layout.Checklist == null ? 0f :
-                _footerStyle.CalcHeight(new GUIContent(layout.Checklist), layout.ContentWidth);
+                MeasureHeight(_footerStyle, layout.Checklist, layout.ContentWidth, lineSafety);
             layout.PanelHeight = 25f * layout.Scale + layout.HeadingHeight + 9f * layout.Scale +
                 layout.BodyHeight + 13f * layout.Scale + layout.NavigationHeight +
                 (layout.NavigationHeight > 0f ? 5f * layout.Scale : 0f) + layout.ChecklistHeight +
@@ -407,9 +452,19 @@ namespace HallownestWayfinder
             return layout;
         }
 
+        private static string WrapIfNeeded(string text, GUIStyle style, float maxWidth, bool isChinese)
+        {
+            if (!isChinese && !HudTextHelper.ContainsCjk(text)) return text;
+            return HudTextHelper.WrapText(text, maxWidth,
+                segment => style.CalcSize(new GUIContent(segment)).x);
+        }
+
+        private static float MeasureHeight(GUIStyle style, string text, float width, float safety) =>
+            style.CalcHeight(new GUIContent(text), width) + safety;
+
         private static bool ShouldShowChecklist(HallownestWayfinderMod mod) =>
             mod.GlobalSettings.ChecklistMode != 2 &&
-            (mod.CurrentRoute.Id == "completion_112" || mod.IsSaveCompletion);
+            (mod.CurrentRoute.Id == "completion_112" || mod.CurrentRoute.Id == "save_completion");
 
         private static string Action(string key, KeyCode binding) =>
             string.Format(CultureInfo.InvariantCulture, LocalizationService.Text(key),
@@ -420,9 +475,11 @@ namespace HallownestWayfinder
             if (string.IsNullOrEmpty(_waypointMessage) ||
                 Time.unscaledTime > _waypointMessageUntil) return;
 
+            string message = _symbols.Diamond + " " + _waypointMessage;
+            if (_symbols.Bullet != "•") message = message.Replace("•", _symbols.Bullet);
             GUI.Label(new Rect(panel.x + layout.Padding,
                 panel.yMax + 4f * layout.Scale, layout.ContentWidth, 28f * layout.Scale),
-                "◇ " + _waypointMessage, _footerStyle);
+                message, _footerStyle);
         }
 
         private static void DrawRotatedTexture(Rect destination, Texture2D texture, float degrees)
@@ -455,7 +512,7 @@ namespace HallownestWayfinder
             _medallion = CreateMedallion(96);
             _arrow = CreateArrow(96);
 
-            Font? gameFont = FindGameFont();
+            _latinFont = FindGameFont();
 
             _titleStyle = new GUIStyle(GUI.skin.label)
             {
@@ -476,11 +533,134 @@ namespace HallownestWayfinder
                 wordWrap = true,
                 normal = { textColor = new Color(0.68f, 0.7f, 0.74f) }
             };
-            if (gameFont != null)
+
+            ApplyFontForLanguage(LocalizationService.CurrentLanguage);
+        }
+
+        private void ApplyFontForLanguage(ModLanguage language)
+        {
+            if (_titleStyle == null || _activeFontLanguage == language) return;
+            _activeFontLanguage = language;
+
+            Font? targetFont = language == ModLanguage.SimplifiedChinese
+                ? GetOrResolveChineseFont()
+                : _latinFont;
+
+            Font? resolved = targetFont ?? GUI.skin.font;
+            _titleStyle.font = resolved;
+            _bodyStyle.font = resolved;
+            _footerStyle.font = resolved;
+            _symbols = HudTextHelper.ResolveSymbols(ch => CanRenderChar(resolved, ch));
+        }
+
+        private Font? GetOrResolveChineseFont()
+        {
+            if (_chineseFontAttempted) return _chineseFont;
+            _chineseFontAttempted = true;
+
+            _chineseFont = FindLoadedChineseFont() ?? CreateOsChineseFont();
+            return _chineseFont;
+        }
+
+        private static Font? FindLoadedChineseFont()
+        {
+            List<Font> candidates = new List<Font>();
+            foreach (Font font in Resources.FindObjectsOfTypeAll<Font>())
             {
-                _titleStyle.font = gameFont;
-                _bodyStyle.font = gameFont;
-                _footerStyle.font = gameFont;
+                if (font != null && !candidates.Contains(font)) candidates.Add(font);
+            }
+            foreach (Text uiText in Resources.FindObjectsOfTypeAll<Text>())
+            {
+                if (uiText != null && uiText.font != null && !candidates.Contains(uiText.font))
+                    candidates.Add(uiText.font);
+            }
+
+            Font? fallbackMatch = null;
+            foreach (Font font in candidates)
+            {
+                if (!SupportsChineseAndAscii(font)) continue;
+                if (HudTextHelper.IsLikelyChineseFontName(font.name)) return font;
+                if (fallbackMatch == null) fallbackMatch = font;
+            }
+            return fallbackMatch;
+        }
+
+        private Font? CreateOsChineseFont()
+        {
+            try
+            {
+                string[] installed = Font.GetOSInstalledFontNames();
+                if (installed == null || installed.Length == 0) return null;
+
+                HashSet<string> available = new HashSet<string>(installed, StringComparer.OrdinalIgnoreCase);
+                List<string> ordered = new List<string>();
+                foreach (string preferred in HudTextHelper.PreferredOsChineseFonts)
+                {
+                    if (available.Contains(preferred)) ordered.Add(preferred);
+                }
+                if (ordered.Count == 0) return null;
+
+                foreach (string symbolFont in HudTextHelper.SymbolFallbackFonts)
+                {
+                    if (available.Contains(symbolFont) && !ordered.Contains(symbolFont))
+                        ordered.Add(symbolFont);
+                }
+
+                Font created = Font.CreateDynamicFontFromOSFont(ordered.ToArray(), 16);
+                if (created != null && SupportsChineseAndAscii(created))
+                {
+                    _ownedChineseFont = created;
+                    return created;
+                }
+                if (created != null) Destroy(created);
+            }
+            catch
+            {
+                // Fall back to Unity default font if OS font enumeration is unavailable.
+            }
+
+            return null;
+        }
+
+        private static bool SupportsChineseAndAscii(Font font)
+        {
+            if (font == null) return false;
+            try
+            {
+                if (font.dynamic)
+                {
+                    font.RequestCharactersInTexture(HudTextHelper.ChineseProbeText + "A0", 16, FontStyle.Normal);
+                }
+
+                if (!font.HasCharacter('A') || !font.HasCharacter('0')) return false;
+
+                int supported = 0;
+                foreach (char ch in HudTextHelper.ChineseProbeText)
+                {
+                    if (font.HasCharacter(ch)) supported++;
+                }
+                return supported >= Math.Max(1, HudTextHelper.ChineseProbeText.Length * 4 / 5);
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private static bool CanRenderChar(Font? font, char ch)
+        {
+            if (font == null) return true;
+            try
+            {
+                if (font.dynamic)
+                {
+                    font.RequestCharactersInTexture(ch.ToString(), 16, FontStyle.Normal);
+                }
+                return font.HasCharacter(ch);
+            }
+            catch
+            {
+                return true;
             }
         }
 
@@ -551,9 +731,8 @@ namespace HallownestWayfinder
             if (_background != null) Destroy(_background);
             if (_medallion != null) Destroy(_medallion);
             if (_arrow != null) Destroy(_arrow);
+            if (_ownedChineseFont != null) Destroy(_ownedChineseFont);
             IconLoader.Unload();
         }
     }
 }
-
-

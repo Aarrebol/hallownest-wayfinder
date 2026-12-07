@@ -156,7 +156,7 @@ namespace HallownestWayfinder
             GlobalSettings.NavigationMode = Math.Max(0, Math.Min(GlobalSettings.NavigationMode, 2));
             GlobalSettings.ChecklistMode = Math.Max(0, Math.Min(GlobalSettings.ChecklistMode, 2));
             GlobalSettings.ActiveRoute = Math.Max(0, Math.Min(GlobalSettings.ActiveRoute, RouteCatalog.Routes.Count - 1));
-            GlobalSettings.Language = Math.Max(0, Math.Min(GlobalSettings.Language, 2));
+            GlobalSettings.Language = Math.Max(0, Math.Min(GlobalSettings.Language, 3));
             GlobalSettings.FreeNavigationDestination = FreeNavigationCatalog.ClampIndex(
                 GlobalSettings.FreeNavigationDestination);
             GlobalSettings.ToggleHudKey = NormalizeKey(GlobalSettings.ToggleHudKey, KeyCode.F6);
@@ -197,7 +197,8 @@ namespace HallownestWayfinder
                     {
                         LocalizationService.Text("automatic"),
                         LocalizationService.Text("portuguese"),
-                        LocalizationService.Text("english")
+                        LocalizationService.Text("english"),
+                        LocalizationService.Text("chinese_simplified")
                     },
                     Saver = value =>
                     {

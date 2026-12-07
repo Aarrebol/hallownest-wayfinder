@@ -2,10 +2,18 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
+using System.Text;
 using UnityEngine;
 
 namespace HallownestWayfinder
 {
+    public enum ModLanguage
+    {
+        Portuguese = 1,
+        English = 2,
+        SimplifiedChinese = 3
+    }
+
     public static class LocalizationService
     {
         private sealed class StepTranslation
@@ -15,54 +23,136 @@ namespace HallownestWayfinder
         }
 
         private static readonly Dictionary<string, StepTranslation> PortugueseSteps =
-            new Dictionary<string, StepTranslation>();
-
+            new Dictionary<string, StepTranslation>(StringComparer.Ordinal);
         private static readonly Dictionary<string, StepTranslation> EnglishSteps =
-            new Dictionary<string, StepTranslation>();
+            new Dictionary<string, StepTranslation>(StringComparer.Ordinal);
+        private static readonly Dictionary<string, StepTranslation> ChineseSteps =
+            new Dictionary<string, StepTranslation>(StringComparer.Ordinal);
 
         private static readonly Dictionary<string, string> PortugueseUi =
             new Dictionary<string, string>(StringComparer.Ordinal);
         private static readonly Dictionary<string, string> EnglishUi =
             new Dictionary<string, string>(StringComparer.Ordinal);
+        private static readonly Dictionary<string, string> ChineseUi =
+            new Dictionary<string, string>(StringComparer.Ordinal);
+
         private static readonly char[] ColumnSeparator = { '|' };
 
-        private static int _language;
+        private static int _languageSetting;
         private static bool _loaded;
-        private static bool _isEnglish;
+        private static ModLanguage _currentLanguage = ModLanguage.English;
 
         public static void SetLanguage(int language)
         {
-            _language = Math.Max(0, Math.Min(language, 2));
+            _languageSetting = Math.Max(0, Math.Min(language, 3));
             EnsureLoaded();
-            _isEnglish = DetectEnglish();
+            _currentLanguage = _languageSetting == 0
+                ? DetectAutomaticLanguage()
+                : ResolveLanguageFromNames(_languageSetting, null, null);
         }
 
-        public static bool IsEnglish => _isEnglish;
-
-        private static bool DetectEnglish()
+        public static void RefreshAutomaticLanguage()
         {
-            if (_language == 1) return false;
-            if (_language == 2) return true;
+            EnsureLoaded();
+            if (_languageSetting == 0)
+            {
+                _currentLanguage = DetectAutomaticLanguage();
+            }
+        }
 
+        public static ModLanguage CurrentLanguage => _currentLanguage;
+        public static bool IsEnglish => _currentLanguage == ModLanguage.English;
+        public static bool IsSimplifiedChinese => _currentLanguage == ModLanguage.SimplifiedChinese;
+
+        public static ModLanguage ResolveLanguage(int setting, Language.LanguageCode? gameLanguage,
+            SystemLanguage systemLanguage)
+        {
+            return ResolveLanguageFromNames(
+                setting,
+                gameLanguage?.ToString(),
+                gameLanguage.HasValue ? null : systemLanguage.ToString());
+        }
+
+        public static ModLanguage ResolveLanguageFromNames(int setting, string? gameLanguageCode,
+            string? systemLanguageName)
+        {
+            if (setting == 1) return ModLanguage.Portuguese;
+            if (setting == 2) return ModLanguage.English;
+            if (setting == 3) return ModLanguage.SimplifiedChinese;
+
+            if (!string.IsNullOrEmpty(gameLanguageCode))
+            {
+                if (string.Equals(gameLanguageCode, "ZH", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(gameLanguageCode, "ZH_CN", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(gameLanguageCode, "ZH_SG", StringComparison.OrdinalIgnoreCase))
+                {
+                    return ModLanguage.SimplifiedChinese;
+                }
+
+                if (string.Equals(gameLanguageCode, "PT", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(gameLanguageCode, "PT_BR", StringComparison.OrdinalIgnoreCase))
+                {
+                    return ModLanguage.Portuguese;
+                }
+
+                return ModLanguage.English;
+            }
+
+            if (string.Equals(systemLanguageName, "Chinese", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(systemLanguageName, "ChineseSimplified", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(systemLanguageName, "ChineseTraditional", StringComparison.OrdinalIgnoreCase))
+            {
+                return ModLanguage.SimplifiedChinese;
+            }
+
+            return string.Equals(systemLanguageName, "Portuguese", StringComparison.OrdinalIgnoreCase)
+                ? ModLanguage.Portuguese
+                : ModLanguage.English;
+        }
+
+        private static ModLanguage DetectAutomaticLanguage()
+        {
+            Language.LanguageCode? gameLanguage = null;
             try
             {
-                return Language.Language.CurrentLanguage() != Language.LanguageCode.PT;
+                gameLanguage = Language.Language.CurrentLanguage();
             }
             catch
             {
                 // Fall back to the operating-system language below.
             }
 
-            return Application.systemLanguage != SystemLanguage.Portuguese;
+            SystemLanguage systemLanguage = SystemLanguage.English;
+            if (!gameLanguage.HasValue)
+            {
+                try
+                {
+                    systemLanguage = Application.systemLanguage;
+                }
+                catch
+                {
+                    systemLanguage = SystemLanguage.English;
+                }
+            }
+
+            return ResolveLanguage(0, gameLanguage, systemLanguage);
         }
 
         public static string Text(string key)
         {
+            return Text(key, _currentLanguage);
+        }
+
+        public static string Text(string key, ModLanguage language)
+        {
             EnsureLoaded();
-            Dictionary<string, string> preferred = IsEnglish ? EnglishUi : PortugueseUi;
-            Dictionary<string, string> fallback = IsEnglish ? PortugueseUi : EnglishUi;
-            if (preferred.TryGetValue(key, out string value)) return value;
-            return fallback.TryGetValue(key, out value) ? value : key;
+            Dictionary<string, string> preferred = GetUiDictionary(language);
+            if (preferred.TryGetValue(key, out string value) && value.Length > 0) return value;
+            if (language != ModLanguage.English &&
+                EnglishUi.TryGetValue(key, out value) && value.Length > 0) return value;
+            if (language != ModLanguage.Portuguese &&
+                PortugueseUi.TryGetValue(key, out value) && value.Length > 0) return value;
+            return key;
         }
 
         public static string RouteName(RoutePlan route)
@@ -74,34 +164,61 @@ namespace HallownestWayfinder
 
         public static string StepTitle(RouteStep step)
         {
+            return StepTitle(step, _currentLanguage);
+        }
+
+        public static string StepTitle(RouteStep step, ModLanguage language)
+        {
             EnsureLoaded();
-            Dictionary<string, StepTranslation> preferred =
-                IsEnglish ? EnglishSteps : PortugueseSteps;
-            Dictionary<string, StepTranslation> fallback =
-                IsEnglish ? PortugueseSteps : EnglishSteps;
-            if (preferred.TryGetValue(step.Id, out StepTranslation value)) return value.Title;
-            return fallback.TryGetValue(step.Id, out value) ? value.Title : step.Id;
+            StepTranslation? translation = FindStepTranslation(step.Id, language);
+            return translation != null && translation.Title.Length > 0 ? translation.Title : step.Id;
         }
 
         public static string StepHint(RouteStep step)
         {
+            return StepHint(step, _currentLanguage);
+        }
+
+        public static string StepHint(RouteStep step, ModLanguage language)
+        {
             EnsureLoaded();
-            Dictionary<string, StepTranslation> preferred =
-                IsEnglish ? EnglishSteps : PortugueseSteps;
-            Dictionary<string, StepTranslation> fallback =
-                IsEnglish ? PortugueseSteps : EnglishSteps;
-            if (preferred.TryGetValue(step.Id, out StepTranslation value)) return value.Hint;
-            return fallback.TryGetValue(step.Id, out value) ? value.Hint : step.Id;
+            StepTranslation? translation = FindStepTranslation(step.Id, language);
+            return translation != null && translation.Hint.Length > 0 ? translation.Hint : step.Id;
         }
 
         public static string? StepTransport(RouteStep step)
         {
             string? instruction = step.TransportInstruction;
             if (instruction == null || instruction.Length == 0) return null;
-            return step.Id == "c03_dirtmouth"
-                ? Text("last_stag_to_dirtmouth")
-                : instruction;
+            if (step.Id == "c03_dirtmouth") return Text("last_stag_to_dirtmouth");
+
+            string key = "transport." + step.Id;
+            string localized = Text(key);
+            return localized != key ? localized : instruction;
         }
+
+        private static StepTranslation? FindStepTranslation(string stepId, ModLanguage language)
+        {
+            Dictionary<string, StepTranslation> preferred = GetStepDictionary(language);
+            if (preferred.TryGetValue(stepId, out StepTranslation value)) return value;
+            if (language != ModLanguage.English && EnglishSteps.TryGetValue(stepId, out value)) return value;
+            if (language != ModLanguage.Portuguese && PortugueseSteps.TryGetValue(stepId, out value)) return value;
+            return null;
+        }
+
+        private static Dictionary<string, string> GetUiDictionary(ModLanguage language) =>
+            language == ModLanguage.SimplifiedChinese
+                ? ChineseUi
+                : language == ModLanguage.Portuguese
+                    ? PortugueseUi
+                    : EnglishUi;
+
+        private static Dictionary<string, StepTranslation> GetStepDictionary(ModLanguage language) =>
+            language == ModLanguage.SimplifiedChinese
+                ? ChineseSteps
+                : language == ModLanguage.Portuguese
+                    ? PortugueseSteps
+                    : EnglishSteps;
 
         private static void EnsureLoaded()
         {
@@ -110,6 +227,7 @@ namespace HallownestWayfinder
 
             Load("HallownestWayfinder.Assets.localization_pt.txt", PortugueseSteps, PortugueseUi);
             Load("HallownestWayfinder.Assets.localization_en.txt", EnglishSteps, EnglishUi);
+            Load("HallownestWayfinder.Assets.localization_zh.txt", ChineseSteps, ChineseUi);
         }
 
         private static void Load(string resourceName,
@@ -119,9 +237,9 @@ namespace HallownestWayfinder
             using (Stream? stream = assembly.GetManifestResourceStream(resourceName))
             {
                 if (stream == null) return;
-                using (StreamReader reader = new StreamReader(stream))
+                using (StreamReader reader = new StreamReader(stream, Encoding.UTF8, true))
                 {
-                    string line;
+                    string? line;
                     while ((line = reader.ReadLine()) != null)
                     {
                         if (string.IsNullOrWhiteSpace(line) ||
