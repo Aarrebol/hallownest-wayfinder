@@ -41,6 +41,7 @@ namespace HallownestWayfinder
         private int _cachedCompletedSteps;
         private bool _cachedStepAvailable;
         private int _lastExpandedChecklistMode;
+        private string? _manualBacktrackStepKey;
 
         public RouteProgress Progress { get; private set; } = new RouteProgress();
         public RouteGlobalSettings GlobalSettings { get; private set; } = new RouteGlobalSettings();
@@ -79,6 +80,11 @@ namespace HallownestWayfinder
                 return _cachedStepAvailable;
             }
         }
+        public bool IsHoldingCompletedStep =>
+            !IsSaveCompletion &&
+            CurrentStep != null &&
+            string.Equals(_manualBacktrackStepKey,
+                StepHoldKey(CurrentRoute.Id, CurrentStep.Id), StringComparison.Ordinal);
         public IGameState? CurrentGameState
         {
             get
@@ -147,6 +153,7 @@ namespace HallownestWayfinder
 
             Progress.MigrateRouteDictionary();
 
+            _manualBacktrackStepKey = null;
             ClampProgress();
             InvalidateGameState();
         }
@@ -196,6 +203,7 @@ namespace HallownestWayfinder
                     Saver = value =>
                     {
                         GlobalSettings.ActiveRoute = value;
+                        _manualBacktrackStepKey = null;
                         ClampProgress();
                         InvalidateGameState();
                     },
@@ -372,6 +380,7 @@ namespace HallownestWayfinder
                 return;
 
             GlobalSettings.ActiveRoute = nextIndex;
+            _manualBacktrackStepKey = null;
             ClampProgress();
             InvalidateGameState();
         }
@@ -400,6 +409,7 @@ namespace HallownestWayfinder
         {
             if (IsSaveCompletion) Progress.SaveCompletionDismissedStepIds.Clear();
             else Progress.StepByRoute[CurrentRoute.Id] = 0;
+            _manualBacktrackStepKey = null;
             _automaticAdvanceErrors.Clear();
             InvalidateGameState();
         }
@@ -415,6 +425,7 @@ namespace HallownestWayfinder
                 return;
             }
 
+            _manualBacktrackStepKey = null;
             if (CurrentStepIndex < CurrentRoute.Steps.Count)
                 CurrentStepIndex++;
         }
@@ -430,7 +441,13 @@ namespace HallownestWayfinder
             }
 
             if (CurrentStepIndex > 0)
+            {
                 CurrentStepIndex--;
+                RouteStep? previous = CurrentStep;
+                _manualBacktrackStepKey = previous == null
+                    ? null
+                    : StepHoldKey(CurrentRoute.Id, previous.Id);
+            }
         }
 
         public void TryAdvanceAutomatically()
@@ -446,7 +463,12 @@ namespace HallownestWayfinder
             if (step == null) return;
             try
             {
-                if (step.IsComplete(state) && !IsSaveCompletion) NextStep();
+                if (!IsSaveCompletion && HudTextHelper.ShouldAutoAdvanceStep(
+                    StepHoldKey(route.Id, step.Id), step.IsComplete(state),
+                    ref _manualBacktrackStepKey))
+                {
+                    NextStep();
+                }
             }
             catch (Exception exception)
             {
@@ -504,6 +526,9 @@ namespace HallownestWayfinder
             RefreshGameState();
             return _cachedCompletedSteps;
         }
+
+        private static string StepHoldKey(string routeId, string stepId) =>
+            routeId + "\n" + stepId;
 
         private int GetStoredProgress(string routeId)
         {

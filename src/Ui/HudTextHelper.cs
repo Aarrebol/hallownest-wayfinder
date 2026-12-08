@@ -130,6 +130,21 @@ namespace HallownestWayfinder
             return currentIndex;
         }
 
+        public static bool ShouldAutoAdvanceStep(string currentStepKey, bool isStepComplete,
+            ref string? manualBacktrackStepKey)
+        {
+            if (string.Equals(manualBacktrackStepKey, currentStepKey, StringComparison.Ordinal))
+            {
+                if (!isStepComplete)
+                {
+                    manualBacktrackStepKey = null;
+                }
+                return false;
+            }
+
+            return isStepComplete;
+        }
+
         public static string WrapText(string? text, float maxWidth, Func<string, float> measureWidth)
         {
             if (string.IsNullOrEmpty(text) || maxWidth <= 0f || measureWidth == null)

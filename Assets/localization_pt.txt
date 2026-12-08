@@ -40,6 +40,8 @@
 @free_navigation_destination_description|Desligue ou escolha um ponto conhecido de Hallownest para seguir.
 @optional|[OPCIONAL]
 @automatic_progress|Avanço automático
+@step_completed_review|Concluído (revisão)
+@resume_progress|{0} retomar
 @complete|{0} concluir
 @skip|{0} pular
 @back|{0} voltar

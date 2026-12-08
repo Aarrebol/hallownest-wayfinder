@@ -40,6 +40,8 @@
 @free_navigation_destination_description|关闭自由导航，或选择一个圣巢地标作为前往目标。
 @optional|[可选]
 @automatic_progress|自动追踪进度
+@step_completed_review|已完成（手动回看）
+@resume_progress|{0} 返回进度
 @complete|{0} 完成
 @skip|{0} 跳过
 @back|{0} 上一步

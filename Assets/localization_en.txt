@@ -40,6 +40,8 @@
 @free_navigation_destination_description|Turn it off or choose a known Hallownest landmark to follow.
 @optional|[OPTIONAL]
 @automatic_progress|Automatic progress
+@step_completed_review|Completed (reviewing)
+@resume_progress|{0} resume
 @complete|{0} complete
 @skip|{0} skip
 @back|{0} back

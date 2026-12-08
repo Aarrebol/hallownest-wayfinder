@@ -234,6 +234,24 @@ namespace HallownestWayfinder.Tests
             Assert.Equal(1, restoredCompact);
         }
 
+        [Fact]
+        public void ManualBacktrackHoldsCompletedStepsAndResumesOnIncompleteStep()
+        {
+            string? holdKey = "completion_112\nc03_dirtmouth";
+
+            Assert.False(HudTextHelper.ShouldAutoAdvanceStep(
+                "completion_112\nc03_dirtmouth", isStepComplete: true, ref holdKey));
+            Assert.Equal("completion_112\nc03_dirtmouth", holdKey);
+
+            holdKey = "completion_112\nfuture_unfinished";
+            Assert.False(HudTextHelper.ShouldAutoAdvanceStep(
+                "completion_112\nfuture_unfinished", isStepComplete: false, ref holdKey));
+            Assert.Null(holdKey);
+
+            Assert.True(HudTextHelper.ShouldAutoAdvanceStep(
+                "completion_112\nfuture_unfinished", isStepComplete: true, ref holdKey));
+        }
+
         private static Dictionary<string, string> ReadUiEntries(string fileName)
         {
             Dictionary<string, string> result = new Dictionary<string, string>(StringComparer.Ordinal);

@@ -43,6 +43,7 @@ namespace HallownestWayfinder
             public ModLanguage Language;
             public bool Available;
             public bool Completed;
+            public bool HoldingCompletedStep;
             public int NavigationMode;
             public int ChecklistMode;
             public NavigationKind NavigationKind;
@@ -296,6 +297,7 @@ namespace HallownestWayfinder
             int currentStep = mod.CurrentStepIndex;
             int completedSteps = mod.CompletedStepCount;
             bool available = mod.CurrentStepIsAvailable;
+            bool holdingCompletedStep = mod.IsHoldingCompletedStep;
             HudLayout? cached = _layout;
             if (cached != null && cached.RouteId == mod.CurrentRoute.Id &&
                 cached.StepId == (step?.Id ?? string.Empty) && cached.StepIndex == currentStep &&
@@ -305,6 +307,7 @@ namespace HallownestWayfinder
                 cached.BackgroundOpacity == mod.GlobalSettings.BackgroundOpacity &&
                 cached.Language == language &&
                 cached.Available == available && cached.Completed == completed &&
+                cached.HoldingCompletedStep == holdingCompletedStep &&
                 cached.NavigationMode == mod.GlobalSettings.NavigationMode &&
                 cached.ChecklistMode == mod.GlobalSettings.ChecklistMode &&
                 cached.NavigationKind == navigation.Kind && cached.NavigationLabel == navigation.Label &&
@@ -335,6 +338,7 @@ namespace HallownestWayfinder
                 Language = language,
                 Available = available,
                 Completed = completed,
+                HoldingCompletedStep = holdingCompletedStep,
                 NavigationMode = mod.GlobalSettings.NavigationMode,
                 ChecklistMode = mod.GlobalSettings.ChecklistMode,
                 NavigationKind = navigation.Kind,
@@ -453,6 +457,12 @@ namespace HallownestWayfinder
                     ? LocalizationService.Text("save_analyzed")
                     : LocalizationService.Text("prerequisites_missing")) +
                     separator + Action("later", layout.NextKey) +
+                    separator + back + separator + hide;
+            }
+            else if (layout.HoldingCompletedStep)
+            {
+                rawFooter = LocalizationService.Text("step_completed_review") +
+                    separator + Action("resume_progress", layout.NextKey) +
                     separator + back + separator + hide;
             }
             else if (step.IsAutomaticallyTracked)
